@@ -871,8 +871,12 @@
       <div id="teacher-tab-results" class="is-hidden space-y-5" hidden style="display:none">
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-3 flex-wrap">
-            <h3 class="text-lg font-bold text-slate-900">รายงานผลคะแนนและพฤติกรรมความปลอดภัย</h3>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">รายงานผลคะแนน สถิติพื้นฐาน และพฤติกรรมความปลอดภัย</h3>
+              <p class="text-xs text-slate-500 mt-0.5">คำนวณค่าสูงสุด ต่ำสุด ค่าเฉลี่ย ส่วนเบี่ยงเบียนมาตรฐาน (SD) ค่ามาตรฐาน (Z-score) และเปอร์เซ็นไทล์ตามข้อมูลล่าสุดอัตโนมัติ</p>
+            </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="refreshTeacherResults()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold">🔄 อัปเดตสถิติล่าสุด</button>
               <button id="btn-reset-results-top" type="button" onclick="resetFilteredOrAllSubmissions()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold">🗑️ ลบผล</button>
               <button type="button" onclick="exportResultsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ ส่งออก CSV</button>
               <button type="button" onclick="exportQuizReportExcel($('results-filter-quiz')?.value || 'all')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">⬇ ส่งออก Excel ละเอียด</button>
@@ -1001,30 +1005,31 @@
     <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between gap-2">
         <h3 id="math-kb-title" class="text-base font-bold text-slate-900">Σ แป้นพิมพ์สมการและข้อความ</h3>
-        <button type="button" onclick="closeMathKeyboard()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">เสร็จสิ้น ✓</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="closeMathKeyboard()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">เสร็จสิ้น ✓</button>
       </div>
 
       <!-- พรีวิวสมการพร้อมเคอร์เซอร์ -->
-      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3 min-h-[58px] flex items-center justify-between gap-2">
-        <div id="math-kb-preview" class="text-lg font-medium text-slate-900 break-words flex-1"></div>
-        <div class="flex gap-1 shrink-0">
-          <button type="button" onclick="mathKbMove(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนซ้าย">◀</button>
-          <button type="button" onclick="mathKbMove(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนขวา">▶</button>
-          <button type="button" onclick="mathKbBackspace()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold">⌫ ลบ</button>
-          <button type="button" onclick="mathKbClear()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">ล้าง</button>
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3 min-h-[58px] flex items-center justify-between gap-2 flex-wrap">
+        <div id="math-kb-preview" onclick="$('math-kb-raw')?.focus()" class="text-lg font-medium text-slate-900 break-words flex-1 min-w-[180px] cursor-text"></div>
+        <div class="flex gap-1 shrink-0 flex-wrap">
+          <button type="button" onmousedown="event.preventDefault()" onclick="mathKbMove(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนซ้าย">◀</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="mathKbMove(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนขวา">▶</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="mathKbNextSlot()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 text-xs font-bold" title="เลื่อนไปช่องสมการถัดไป">⇥ ช่องถัดไป</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="mathKbBackspace()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold">⌫ ลบ</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="mathKbClear()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">ล้าง</button>
         </div>
       </div>
 
       <!-- โค้ดดิบสำหรับพิมพ์ตรง -->
-      <input id="math-kb-raw" type="text" oninput="syncMathKbFromRaw()" onclick="updateMathKbPreview()" onkeyup="updateMathKbPreview()" placeholder="พิมพ์ข้อความหรือสมการ เช่น \frac{1}{2} + \sqrt{x^{2}+1}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
+      <input id="math-kb-raw" type="text" oninput="syncMathKbFromRaw(true)" onclick="captureMathKbSelection()" onkeyup="captureMathKbSelection()" onselect="captureMathKbSelection()" onblur="captureMathKbSelection()" placeholder="พิมพ์ข้อความหรือสมการ เช่น \frac{1}{2} + \sqrt{x^{2}+1}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
 
       <!-- แท็บหมวดแป้นพิมพ์ -->
       <div id="math-kb-tabs" class="flex flex-wrap gap-1.5">
-        <button type="button" data-kbtab="math" onclick="switchMathKbTab('math')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">123 คณิตศาสตร์</button>
-        <button type="button" data-kbtab="func" onclick="switchMathKbTab('func')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">f(x) ฟังก์ชัน</button>
-        <button type="button" data-kbtab="sym" onclick="switchMathKbTab('sym')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">αβ สัญลักษณ์</button>
-        <button type="button" data-kbtab="en" onclick="switchMathKbTab('en')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">ABC อังกฤษ</button>
-        <button type="button" data-kbtab="th" onclick="switchMathKbTab('th')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">กขค ไทย</button>
+        <button type="button" data-kbtab="math" onmousedown="event.preventDefault()" onclick="switchMathKbTab('math')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">123 คณิตศาสตร์</button>
+        <button type="button" data-kbtab="func" onmousedown="event.preventDefault()" onclick="switchMathKbTab('func')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">f(x) ฟังก์ชัน</button>
+        <button type="button" data-kbtab="sym" onmousedown="event.preventDefault()" onclick="switchMathKbTab('sym')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">αβ สัญลักษณ์</button>
+        <button type="button" data-kbtab="en" onmousedown="event.preventDefault()" onclick="switchMathKbTab('en')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">ABC อังกฤษ</button>
+        <button type="button" data-kbtab="th" onmousedown="event.preventDefault()" onclick="switchMathKbTab('th')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">กขค ไทย</button>
       </div>
 
       <!-- พื้นที่ปุ่มแป้นพิมพ์ -->
@@ -1342,6 +1347,11 @@
     }
 
     function parseMathInline(str) {
+      const renderSlotContent = (content) => {
+        if (!content) return '<span class="math-slot">□</span>';
+        if (content === '\uE000') return '<span class="math-slot"><span class="math-caret"></span></span>';
+        return parseMathInline(content);
+      };
       let out = '';
       let i = 0;
       while (i < str.length) {
@@ -1357,7 +1367,7 @@
             if (a1) {
               const a2 = readBracedArg(str, a1.next);
               if (a2) {
-                out += `<span class="math-frac"><span class="math-frac-num">${parseMathInline(a1.content || '□')}</span><span class="math-frac-den">${parseMathInline(a2.content || '□')}</span></span>`;
+                out += `<span class="math-frac"><span class="math-frac-num">${renderSlotContent(a1.content)}</span><span class="math-frac-den">${renderSlotContent(a2.content)}</span></span>`;
                 i = a2.next;
                 continue;
               }
@@ -1368,12 +1378,12 @@
             let idxHtml = '';
             const opt = readBracketArg(str, pos);
             if (opt) {
-              idxHtml = `<span class="math-root-idx">${parseMathInline(opt.content)}</span>`;
+              idxHtml = `<span class="math-root-idx">${renderSlotContent(opt.content)}</span>`;
               pos = opt.next;
             }
             const body = readBracedArg(str, pos);
             if (body) {
-              out += `<span class="math-root">${idxHtml}<svg class="math-rad-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14 L4 14 L7 22 L11 2 L12 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="math-radicand">${parseMathInline(body.content || '□')}</span></span>`;
+              out += `<span class="math-root">${idxHtml}<svg class="math-rad-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14 L4 14 L7 22 L11 2 L12 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="math-radicand">${renderSlotContent(body.content)}</span></span>`;
               i = body.next;
               continue;
             }
@@ -1382,11 +1392,15 @@
           if (str.startsWith('\\int', i)) { out += '<span class="math-int-sym">∫</span>'; i += 4; continue; }
           if (str.startsWith('\\lim', i)) { out += '<span class="math-lim-sym">lim</span>'; i += 4; continue; }
           if (str.startsWith('\\times', i)) { out += '×'; i += 6; continue; }
+          if (str.startsWith('\\cdot', i)) { out += '·'; i += 5; continue; }
           if (str.startsWith('\\div', i)) { out += '÷'; i += 4; continue; }
           if (str.startsWith('\\pm', i)) { out += '±'; i += 3; continue; }
           if (str.startsWith('\\leq', i)) { out += '≤'; i += 4; continue; }
+          if (str.startsWith('\\le', i) && !/[a-z]/i.test(str[i + 3] || '')) { out += '≤'; i += 3; continue; }
           if (str.startsWith('\\geq', i)) { out += '≥'; i += 4; continue; }
+          if (str.startsWith('\\ge', i) && !/[a-z]/i.test(str[i + 3] || '')) { out += '≥'; i += 3; continue; }
           if (str.startsWith('\\neq', i)) { out += '≠'; i += 4; continue; }
+          if (str.startsWith('\\ne', i) && !/[a-z]/i.test(str[i + 3] || '')) { out += '≠'; i += 3; continue; }
           if (str.startsWith('\\approx', i)) { out += '≈'; i += 7; continue; }
           if (str.startsWith('\\infty', i)) { out += '∞'; i += 6; continue; }
           if (str.startsWith('\\pi', i)) { out += 'π'; i += 3; continue; }
@@ -1399,10 +1413,10 @@
         if (ch === '^') {
           const arg = readBracedArg(str, i + 1);
           if (arg) {
-            out += `<sup class="math-sup">${parseMathInline(arg.content || '□')}</sup>`;
+            out += `<sup class="math-sup">${renderSlotContent(arg.content)}</sup>`;
             i = arg.next;
             continue;
-          } else if (i + 1 < str.length) {
+          } else if (i + 1 < str.length && str[i + 1] !== '\uE000') {
             out += `<sup class="math-sup">${escapeHtml(str[i + 1])}</sup>`;
             i += 2;
             continue;
@@ -1411,10 +1425,10 @@
         if (ch === '_') {
           const arg = readBracedArg(str, i + 1);
           if (arg) {
-            out += `<sub class="math-sub">${parseMathInline(arg.content || '□')}</sub>`;
+            out += `<sub class="math-sub">${renderSlotContent(arg.content)}</sub>`;
             i = arg.next;
             continue;
-          } else if (i + 1 < str.length) {
+          } else if (i + 1 < str.length && str[i + 1] !== '\uE000') {
             out += `<sub class="math-sub">${escapeHtml(str[i + 1])}</sub>`;
             i += 2;
             continue;
@@ -2979,8 +2993,11 @@
       studentQId: null,
       onUpdateCallback: null,
       tab: 'math',
-      shift: false
+      shift: false,
+      selStart: 0,
+      selEnd: 0
     };
+    let mathKbCurrentKeys = [];
 
     const KB_TABS = {
       math: [
@@ -2992,7 +3009,7 @@
         { label: 'xₙ', val: '_{}', back: 1 }, { label: 'π', val: '\\pi ' }, { label: '±', val: '\\pm ' }, { label: '°', val: '\\degree ' }, { label: 'เว้นวรรค', val: ' ' }
       ],
       func: [
-        { label: 'sin', val: 'sin()' , back: 1 }, { label: 'cos', val: 'cos()', back: 1 }, { label: 'tan', val: 'tan()', back: 1 }, { label: 'log', val: 'log()', back: 1 }, { label: 'ln', val: 'ln()', back: 1 },
+        { label: 'sin', val: 'sin()', back: 1 }, { label: 'cos', val: 'cos()', back: 1 }, { label: 'tan', val: 'tan()', back: 1 }, { label: 'log', val: 'log()', back: 1 }, { label: 'ln', val: 'ln()', back: 1 },
         { label: '∑', val: '\\sum ' }, { label: '∫', val: '\\int ' }, { label: 'lim', val: '\\lim ' }, { label: '|x|', val: '||', back: 1 }, { label: '∞', val: '\\infty ' },
         { label: '≤', val: '\\leq ' }, { label: '≥', val: '\\geq ' }, { label: '≠', val: '\\neq ' }, { label: '≈', val: '\\approx ' }, { label: '%', val: '%' }
       ],
@@ -3001,10 +3018,10 @@
         { label: '°', val: '\\degree ' }, { label: '∠', val: '∠' }, { label: '⊥', val: '⊥' }, { label: '∥', val: '∥' }, { label: '∈', val: '∈' },
         { label: '∉', val: '∉' }, { label: '⊂', val: '⊂' }, { label: '∪', val: '∪' }, { label: '∩', val: '∩' }, { label: '∅', val: '∅' }
       ],
-      enLower: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
-      enUpper: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'],
-      thNormal: ['ๆไำพะัีรนยบล', 'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'],
-      thShift: ['๐"ฎฑธํ๊ณฯญฐ,', 'ฤฆฏโฌ็๋ษศซ.', '()ฉฮฺ์?ฒฬฦ']
+      enLower: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm,.'],
+      enUpper: ['!@#$%^&*()', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM/?'],
+      thNormal: ['ๅ/-ภถุึคตจขช', 'ๆไำพะัีรนยบลฃ', 'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'],
+      thShift: ['+๑๒๓๔ู฿๕๖๗๘๙', '๐"ฎฑธํ๊ณฯญฐ,ฅ', 'ฤฆฏโฌ็๋ษศซ.', '()ฉฮฺ์?ฒฬฦ']
     };
 
     function openMathKeyboard(initialValue, title, onUpdateCallback) {
@@ -3014,9 +3031,13 @@
       $('math-kb-title').textContent = title || 'Σ แป้นพิมพ์สมการและข้อความ';
       const raw = $('math-kb-raw');
       raw.value = initialValue || '';
+      mathKbState.selStart = raw.value.length;
+      mathKbState.selEnd = raw.value.length;
       setElVisible($('math-kb-modal'), true);
-      raw.focus();
-      raw.setSelectionRange(raw.value.length, raw.value.length);
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(mathKbState.selStart, mathKbState.selEnd);
+      } catch (_) {}
       switchMathKbTab('math');
       updateMathKbPreview();
     }
@@ -3048,28 +3069,51 @@
 
     function renderMathKbGrid() {
       const grid = $('math-kb-grid');
+      if (!grid) return;
       const tab = mathKbState.tab;
+      // เก็บข้อมูลปุ่มในอาร์เรย์เพื่อเลี่ยงปัญหา double-quote ของ JSON.stringify ภายใน attribute onclick
+      mathKbCurrentKeys = [];
       if (tab === 'math' || tab === 'func' || tab === 'sym') {
-        const items = KB_TABS[tab];
-        grid.innerHTML = `<div class="kb-math-grid-5">${items.map((it) => `
-          <button type="button" onclick="mathKbInsert(${JSON.stringify(it.val)}, ${it.back || 0})" class="kb-mkey">${escapeHtml(it.label)}</button>
-        `).join('')}</div>`;
+        const items = KB_TABS[tab] || [];
+        grid.innerHTML = `<div class="kb-math-grid-5">${items.map((it) => {
+          const idx = mathKbCurrentKeys.push({ val: it.val, back: it.back || 0 }) - 1;
+          return `<button type="button" onmousedown="event.preventDefault()" onclick="mathKbClickKey(${idx})" class="kb-mkey">${escapeHtml(it.label)}</button>`;
+        }).join('')}</div>`;
       } else {
         const rows = tab === 'en'
           ? (mathKbState.shift ? KB_TABS.enUpper : KB_TABS.enLower)
           : (mathKbState.shift ? KB_TABS.thShift : KB_TABS.thNormal);
         grid.innerHTML = `<div class="space-y-1.5">` + rows.map((row) => `
           <div class="kb-row">
-            ${Array.from(row).map((ch) => `<button type="button" onclick="mathKbInsert(${JSON.stringify(ch)}, 0)" class="kb-key">${escapeHtml(ch)}</button>`).join('')}
+            ${Array.from(row).map((ch) => {
+              const idx = mathKbCurrentKeys.push({ val: ch, back: 0 }) - 1;
+              return `<button type="button" onmousedown="event.preventDefault()" onclick="mathKbClickKey(${idx})" class="kb-key">${escapeHtml(ch)}</button>`;
+            }).join('')}
           </div>
         `).join('') + `
           <div class="kb-row pt-1">
-            <button type="button" onclick="mathKbToggleShift()" class="kb-key-fn ${mathKbState.shift ? 'kb-shift-on' : ''}">⇧ Shift</button>
-            <button type="button" onclick="mathKbInsert(' ', 0)" class="kb-key kb-key-space">เว้นวรรค (Space)</button>
-            <button type="button" onclick="mathKbBackspace()" class="kb-key-fn">⌫ ลบ</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="mathKbToggleShift()" class="kb-key-fn ${mathKbState.shift ? 'kb-shift-on' : ''}">⇧ Shift</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="mathKbInsert(' ', 0)" class="kb-key kb-key-space">เว้นวรรค (Space)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="mathKbBackspace()" class="kb-key-fn">⌫ ลบ</button>
           </div>
         </div>`;
       }
+    }
+
+    function mathKbClickKey(idx) {
+      const item = mathKbCurrentKeys[idx];
+      if (!item) return;
+      mathKbInsert(item.val, item.back || 0);
+    }
+
+    function captureMathKbSelection() {
+      const raw = $('math-kb-raw');
+      if (!raw) return;
+      if (typeof raw.selectionStart === 'number') {
+        mathKbState.selStart = raw.selectionStart;
+        mathKbState.selEnd = typeof raw.selectionEnd === 'number' ? raw.selectionEnd : raw.selectionStart;
+      }
+      updateMathKbPreview();
     }
 
     function mathKbToggleShift() {
@@ -3079,132 +3123,227 @@
 
     function mathKbInsert(text, backOffset = 0) {
       const raw = $('math-kb-raw');
-      const start = raw.selectionStart ?? raw.value.length;
-      const end = raw.selectionEnd ?? raw.value.length;
-      raw.value = raw.value.slice(0, start) + text + raw.value.slice(end);
-      const nextPos = Math.max(0, start + text.length - backOffset);
-      raw.focus();
-      raw.setSelectionRange(nextPos, nextPos);
-      syncMathKbFromRaw();
+      if (!raw) return;
+      const val = raw.value || '';
+      const isFocused = document.activeElement === raw;
+      const start = Math.min(val.length, Math.max(0, isFocused && typeof raw.selectionStart === 'number' ? raw.selectionStart : mathKbState.selStart));
+      const end = Math.min(val.length, Math.max(start, isFocused && typeof raw.selectionEnd === 'number' ? raw.selectionEnd : mathKbState.selEnd));
+      raw.value = val.slice(0, start) + text + val.slice(end);
+      const nextPos = Math.max(0, Math.min(raw.value.length, start + text.length - (backOffset || 0)));
+      mathKbState.selStart = nextPos;
+      mathKbState.selEnd = nextPos;
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(nextPos, nextPos);
+      } catch (_) {}
+      syncMathKbFromRaw(false);
     }
 
     function mathKbBackspace() {
       const raw = $('math-kb-raw');
-      const start = raw.selectionStart ?? raw.value.length;
-      const end = raw.selectionEnd ?? raw.value.length;
+      if (!raw) return;
+      const val = raw.value || '';
+      const isFocused = document.activeElement === raw;
+      const start = Math.min(val.length, Math.max(0, isFocused && typeof raw.selectionStart === 'number' ? raw.selectionStart : mathKbState.selStart));
+      const end = Math.min(val.length, Math.max(start, isFocused && typeof raw.selectionEnd === 'number' ? raw.selectionEnd : mathKbState.selEnd));
+      let nextPos = start;
       if (start !== end) {
-        raw.value = raw.value.slice(0, start) + raw.value.slice(end);
-        raw.setSelectionRange(start, start);
+        raw.value = val.slice(0, start) + val.slice(end);
+        nextPos = start;
       } else if (start > 0) {
-        raw.value = raw.value.slice(0, start - 1) + raw.value.slice(start);
-        raw.setSelectionRange(start - 1, start - 1);
+        raw.value = val.slice(0, start - 1) + val.slice(start);
+        nextPos = start - 1;
       }
-      raw.focus();
-      syncMathKbFromRaw();
+      mathKbState.selStart = nextPos;
+      mathKbState.selEnd = nextPos;
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(nextPos, nextPos);
+      } catch (_) {}
+      syncMathKbFromRaw(false);
     }
 
     function mathKbClear() {
       const raw = $('math-kb-raw');
+      if (!raw) return;
       raw.value = '';
-      raw.focus();
-      syncMathKbFromRaw();
+      mathKbState.selStart = 0;
+      mathKbState.selEnd = 0;
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(0, 0);
+      } catch (_) {}
+      syncMathKbFromRaw(false);
     }
 
     function mathKbMove(delta) {
       const raw = $('math-kb-raw');
-      const pos = Math.max(0, Math.min(raw.value.length, (raw.selectionStart ?? raw.value.length) + delta));
-      raw.focus();
-      raw.setSelectionRange(pos, pos);
+      if (!raw) return;
+      const val = raw.value || '';
+      const isFocused = document.activeElement === raw;
+      const cur = Math.min(val.length, Math.max(0, isFocused && typeof raw.selectionStart === 'number' ? raw.selectionStart : mathKbState.selStart));
+      const nextPos = Math.max(0, Math.min(val.length, cur + delta));
+      mathKbState.selStart = nextPos;
+      mathKbState.selEnd = nextPos;
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(nextPos, nextPos);
+      } catch (_) {}
       updateMathKbPreview();
     }
 
-    function syncMathKbFromRaw() {
-      const val = $('math-kb-raw').value;
-      if (mathKbState.onUpdateCallback) mathKbState.onUpdateCallback(val);
+    // เลื่อนเคอร์เซอร์ไปยังช่องสมการถัดไป เช่น จากเศษ -> ส่วน หรือออกจากปีกกา/วงเล็บ
+    function mathKbNextSlot() {
+      const raw = $('math-kb-raw');
+      if (!raw) return;
+      const val = raw.value || '';
+      const isFocused = document.activeElement === raw;
+      const cur = Math.min(val.length, Math.max(0, isFocused && typeof raw.selectionStart === 'number' ? raw.selectionStart : mathKbState.selStart));
+      let nextPos = val.length;
+      for (let i = cur; i < val.length; i++) {
+        const ch = val[i];
+        if (ch === '}' || ch === ']' || ch === ')') {
+          if (val[i + 1] === '{') {
+            nextPos = i + 2; // กระโดดเข้าช่องถัดไปทันที เช่น \frac{a|}{b} -> \frac{a}{|b}
+          } else {
+            nextPos = i + 1; // ออกหลังวงเล็บปิด
+          }
+          break;
+        }
+        if (ch === '{' && i > cur) {
+          nextPos = i + 1;
+          break;
+        }
+      }
+      mathKbState.selStart = nextPos;
+      mathKbState.selEnd = nextPos;
+      try {
+        raw.focus({ preventScroll: true });
+        raw.setSelectionRange(nextPos, nextPos);
+      } catch (_) {}
       updateMathKbPreview();
+    }
+
+    function syncMathKbFromRaw(fromInput = false) {
+      const raw = $('math-kb-raw');
+      if (!raw) return;
+      if (fromInput && typeof raw.selectionStart === 'number') {
+        mathKbState.selStart = raw.selectionStart;
+        mathKbState.selEnd = typeof raw.selectionEnd === 'number' ? raw.selectionEnd : raw.selectionStart;
+      }
+      updateMathKbPreview();
+      if (typeof mathKbState.onUpdateCallback === 'function') {
+        mathKbState.onUpdateCallback(raw.value);
+      }
     }
 
     function updateMathKbPreview() {
       const raw = $('math-kb-raw');
-      if (!raw) return;
+      const prev = $('math-kb-preview');
+      if (!raw || !prev) return;
       const val = raw.value || '';
-      const pos = raw.selectionStart ?? val.length;
+      const pos = Math.min(val.length, Math.max(0, mathKbState.selStart));
       const withCaret = val.slice(0, pos) + '\uE000' + val.slice(pos);
-      $('math-kb-preview').innerHTML = renderMathHtml(withCaret);
+      if (!val) {
+        prev.innerHTML = `<span class="math-caret"></span><span class="text-xs text-slate-400 ml-1">กดปุ่มด้านล่างหรือพิมพ์สมการที่นี่...</span>`;
+      } else {
+        prev.innerHTML = renderMathHtml(withCaret);
+      }
     }
 
+    // Lightbox ขยายรูปภาพประกอบข้อสอบ
     let lightboxScale = 1;
     function openLightbox(src) {
       if (!src) return;
       lightboxScale = 1;
-      $('lightbox-img').src = src;
-      $('lightbox-img').style.transform = 'scale(1)';
-      $('lightbox-zoom-label').textContent = '100%';
+      const img = $('lightbox-img');
+      if (img) {
+        img.src = src;
+        img.style.transform = 'scale(1)';
+      }
+      if ($('lightbox-zoom-label')) $('lightbox-zoom-label').textContent = '100%';
       setElVisible($('lightbox-modal'), true);
     }
     function zoomLightbox(delta) {
-      lightboxScale = Math.min(3, Math.max(0.5, lightboxScale + delta));
-      $('lightbox-img').style.transform = `scale(${lightboxScale})`;
-      $('lightbox-zoom-label').textContent = `${Math.round(lightboxScale * 100)}%`;
+      lightboxScale = Math.min(3, Math.max(0.5, Math.round((lightboxScale + delta) * 100) / 100));
+      const img = $('lightbox-img');
+      if (img) img.style.transform = `scale(${lightboxScale})`;
+      if ($('lightbox-zoom-label')) $('lightbox-zoom-label').textContent = `${Math.round(lightboxScale * 100)}%`;
     }
-    function resetLightboxZoom() { lightboxScale = 1; zoomLightbox(0); }
-    function closeLightbox() { setElVisible($('lightbox-modal'), false); }
+    function resetLightboxZoom() {
+      lightboxScale = 1;
+      const img = $('lightbox-img');
+      if (img) img.style.transform = 'scale(1)';
+      if ($('lightbox-zoom-label')) $('lightbox-zoom-label').textContent = '100%';
+    }
+    function closeLightbox() {
+      setElVisible($('lightbox-modal'), false);
+    }
 
     /* =========================================================================
-       9. ระบบเข้าสู่ระบบผู้สอน / ผู้ดูแลระบบ & จัดการสิทธิ์
+       9. ระบบเข้าสู่ระบบและการจัดการฝั่งผู้สอน / ผู้ดูแลระบบ
        ========================================================================= */
     function openTeacherLogin() {
       setElVisible($('teacher-login-err'), false);
-      $('login-username').value = '';
-      $('login-password').value = '';
+      if ($('login-username')) $('login-username').value = '';
+      if ($('login-password')) $('login-password').value = '';
       showView('teacher-login');
     }
 
     function togglePasswordVisibility(inputId, btnId) {
       const inp = $(inputId);
       const btn = $(btnId);
-      if (!inp || !btn) return;
+      if (!inp) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'ซ่อน' : 'แสดง';
+      if (btn) btn.textContent = show ? 'ซ่อน' : 'แสดง';
     }
 
     function handleTeacherLogin(e) {
       e.preventDefault();
-      const u = $('login-username').value.trim();
-      const p = $('login-password').value;
-      const user = getUsers().find((x) => x.username === u && x.password === p);
-      if (!user) {
+      setElVisible($('teacher-login-err'), false);
+      const u = ($('login-username')?.value || '').trim();
+      const p = ($('login-password')?.value || '').trim();
+      const found = getUsers().find((acc) => acc.username === u && acc.password === p);
+      if (!found) {
         const err = $('teacher-login-err');
-        err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+        err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
         setElVisible(err, true);
         return;
       }
-      currentUser = user;
-      $('teacher-welcome').textContent = `${user.name} (${user.code}) • สิทธิ์: ${user.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}`;
-      setElVisible($('tab-btn-users'), user.role === 'admin');
+      currentUser = found;
+      enterTeacherDashboard();
+    }
+
+    function enterTeacherDashboard() {
+      if (!currentUser) return openTeacherLogin();
+      const roleLabel = currentUser.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน';
+      $('teacher-welcome').textContent = `${currentUser.name} (${currentUser.code || currentUser.username}) • สิทธิ์: ${roleLabel}`;
+      setElVisible($('tab-btn-users'), currentUser.role === 'admin');
       showView('teacher');
       switchTeacherTab('quizzes');
     }
 
     function logoutTeacher() {
       currentUser = null;
+      editingQuiz = null;
       showView('home');
     }
 
-    function isAdminUser() { return currentUser && currentUser.role === 'admin'; }
+    function isAdminUser() {
+      return !!currentUser && currentUser.role === 'admin';
+    }
 
     function canManageQuiz(quiz) {
       if (!currentUser || !quiz) return false;
-      if (isAdminUser()) return true;
-      return quiz.ownerUsername === currentUser.username;
+      return isAdminUser() || quiz.ownerUsername === currentUser.username;
     }
 
     function canManageSubmission(sub) {
       if (!currentUser || !sub) return false;
       if (isAdminUser()) return true;
-      const q = getQuizzes().find((x) => x.id === sub.quizId);
-      if (q) return q.ownerUsername === currentUser.username;
+      const quiz = getQuizzes().find((q) => q.id === sub.quizId);
+      if (quiz) return quiz.ownerUsername === currentUser.username;
       return sub.ownerUsername === currentUser.username;
     }
 
@@ -3219,195 +3358,255 @@
           : 't-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
       });
       if (tab === 'quizzes') renderQuizzesList();
-      if (tab === 'results') { populateResultsFilter(); renderResultsTable(); }
+      if (tab === 'results') refreshTeacherResults();
       if (tab === 'users' && isAdminUser()) renderUsersTable();
     }
 
     function handleEditorTabClick() {
-      if (!editorState.initialized) openQuizEditor(null);
+      if (!editingQuiz) openQuizEditor(null);
       else switchTeacherTab('editor');
     }
 
     /* =========================================================================
-       10. จัดการชุดแบบทดสอบ (Quizzes List & Quiz Editor)
+       10. จัดการรายการชุดแบบทดสอบและตัวแก้ไขข้อสอบ (Quiz Editor)
        ========================================================================= */
-    const editorState = {
-      initialized: false,
-      editingId: null,
-      prefixes: [...DEFAULT_PREFIXES],
-      whitelist: [],
-      questions: []
-    };
-
-    function renderQuizzesList() {
-      const all = getQuizzes();
-      const visible = isAdminUser() ? all : all.filter((q) => q.ownerUsername === currentUser.username);
-      const subs = getSubmissions();
-
-      $('quizzes-heading').textContent = isAdminUser() ? 'ชุดแบบทดสอบทั้งหมดในระบบ' : 'ชุดแบบทดสอบของฉัน';
-      $('quizzes-count-badge').textContent = `${visible.length} ชุด`;
-      $('quizzes-subheading').textContent = isAdminUser()
-        ? 'สิทธิ์ผู้ดูแลระบบ: ดู แก้ไข และลบผลสอบได้ทุกชุด'
-        : 'สิทธิ์ผู้สอน: จัดการและลบผลสอบได้เฉพาะชุดแบบทดสอบของตนเอง';
-
-      const container = $('quizzes-list');
-      if (!visible.length) {
-        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-500">ยังไม่มีชุดแบบทดสอบ กดปุ่ม "➕ สร้างชุดแบบทดสอบใหม่" เพื่อเริ่มต้น</div>`;
-        return;
-      }
-
-      container.innerHTML = visible.map((q) => {
-        const subCount = subs.filter((s) => s.quizId === q.id).length;
-        const openBadge = q.isOpen !== false
-          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">เปิดสอบ</span>'
-          : '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-xs font-bold">ปิดสอบ</span>';
-        return `
-          <div class="bg-white rounded-3xl border-2 border-slate-200 hover:border-indigo-300 p-5 shadow-sm flex flex-col justify-between gap-4 transition-all">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="copyTextFallback('${escapeHtml(q.code)}')" title="คลิกเพื่อคัดลอกรหัส" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold tracking-wide">${escapeHtml(q.code)} 📋</button>
-                  ${openBadge}
-                </div>
-                <span class="text-xs text-slate-500 font-medium">${q.questions.length} ข้อ • ส่งแล้ว ${subCount} ครั้ง</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900">${escapeHtml(q.title)}</h4>
-              <p class="text-xs text-slate-500">ผู้สอน: ${escapeHtml(q.ownerName || '-')} (${escapeHtml(q.ownerCode || '-')}) • เวลา: ${q.timeLimit > 0 ? q.timeLimit + ' นาที' : 'ไม่จำกัด'} • สิทธิ์: ${q.maxAttempts || 1} ครั้ง/คน</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-              <button type="button" onclick="openQuizEditor('${q.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">✏️ แก้ไข</button>
-              <button type="button" onclick="toggleQuizOpen('${q.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">${q.isOpen !== false ? '🔒 ปิดรับสอบ' : '🔓 เปิดรับสอบ'}</button>
-              <button type="button" onclick="resetQuizSubmissions('${q.id}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold">🗑️ ลบผล (${subCount})</button>
-              <button type="button" onclick="deleteQuiz('${q.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-auto">ลบชุดสอบ</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function toggleQuizOpen(quizId) {
-      const list = getQuizzes();
-      const q = list.find((x) => x.id === quizId);
-      if (!q || !canManageQuiz(q)) return;
-      q.isOpen = q.isOpen === false;
-      saveQuizzes(list);
-      renderQuizzesList();
-      showToast(q.isOpen ? 'เปิดรับการทำแบบทดสอบแล้ว' : 'ปิดรับการทำแบบทดสอบแล้ว', 'info');
-    }
-
-    async function deleteQuiz(quizId) {
-      const list = getQuizzes();
-      const q = list.find((x) => x.id === quizId);
-      if (!q || !canManageQuiz(q)) return;
-      const ok = await showConfirmDialog('ยืนยันการลบชุดแบบทดสอบ', `ต้องการลบชุดแบบทดสอบ "${q.title}" (${q.code}) ใช่หรือไม่?\n(ผลสอบเดิมจะยังอยู่ในหน้ารายงานเป็นพื้นหลังสีแดงจนกว่าจะกดลบผล)`, 'ลบชุดแบบทดสอบ');
-      if (!ok) return;
-      saveQuizzes(list.filter((x) => x.id !== quizId));
-      renderQuizzesList();
-      showToast('ลบชุดแบบทดสอบเรียบร้อยแล้ว', 'success');
-    }
+    let editingQuiz = null;
 
     function generateUniqueQuizCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const existing = new Set(getQuizzes().map((q) => (q.code || '').toUpperCase()));
       for (let tries = 0; tries < 50; tries++) {
-        let s = 'EX-';
-        for (let i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
-        if (!existing.has(s)) return s;
+        let code = 'EX-';
+        for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        if (!existing.has(code)) return code;
       }
-      return 'EX-' + Date.now().toString(36).slice(-5).toUpperCase();
+      return `EX-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+    }
+
+    function renderQuizzesList() {
+      const all = getQuizzes();
+      const visible = isAdminUser() ? all : all.filter((q) => q.ownerUsername === currentUser?.username);
+      const subs = getSubmissions();
+
+      $('quizzes-heading').textContent = isAdminUser() ? 'รายการชุดแบบทดสอบทั้งหมดในระบบ' : 'ชุดแบบทดสอบของคุณ';
+      $('quizzes-count-badge').textContent = `${visible.length} ชุด`;
+      $('quizzes-subheading').textContent = isAdminUser()
+        ? 'สิทธิ์ผู้ดูแลระบบสามารถดู แก้ไข เปิด-ปิด และลบชุดแบบทดสอบได้ทุกชุด'
+        : 'คุณสามารถสร้าง แก้ไข และจัดการผลสอบเฉพาะชุดแบบทดสอบของตนเองได้';
+
+      const listEl = $('quizzes-list');
+      if (!visible.length) {
+        listEl.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center space-y-3">
+            <div class="text-4xl">📝</div>
+            <div class="text-base font-bold text-slate-700">ยังไม่มีชุดแบบทดสอบ</div>
+            <button type="button" onclick="openQuizEditor(null)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">➕ สร้างชุดแบบทดสอบแรก</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map((q) => {
+        const subCount = subs.filter((s) => s.quizId === q.id).length;
+        const open = q.isOpen !== false;
+        return `
+          <div class="bg-white rounded-3xl border-2 ${open ? 'border-indigo-200' : 'border-slate-200'} p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" onclick="copyTextFallback('${escapeHtml(q.code)}')" title="คลิกเพื่อคัดลอกรหัสชุดสอบ" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold tracking-wide">${escapeHtml(q.code)} 📋</button>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${open ? 'เปิดสอบ' : 'ปิดรับคำตอบ'}</span>
+                </div>
+                <span class="text-xs font-semibold text-slate-500">${(q.questions || []).length} ข้อ • ${q.timeLimit > 0 ? `${q.timeLimit} นาที` : 'ไม่จำกัดเวลา'}</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900">${escapeHtml(q.title)}</h4>
+              <div class="text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-1">
+                <span>👨‍🏫 ${escapeHtml(q.ownerName || 'ผู้สอน')} (${escapeHtml(q.ownerCode || '-')})</span>
+                <span>🔄 สิทธิ์ ${q.maxAttempts || 1} ครั้ง/คน</span>
+                <span>📊 ส่งแล้ว ${subCount} ครั้ง</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-3 border-t border-slate-100">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="openQuizEditor('${q.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">✏️ แก้ไข</button>
+                <button type="button" onclick="toggleQuizOpen('${q.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">${open ? '🔒 ปิดสอบ' : '🔓 เปิดสอบ'}</button>
+                <button type="button" onclick="jumpToQuizResults('${q.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">📊 ดูผล (${subCount})</button>
+              </div>
+              <div class="flex gap-1.5">
+                ${subCount > 0 ? `<button type="button" onclick="deleteQuizSubmissions('${q.id}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">🗑️ ลบผล</button>` : ''}
+                <button type="button" onclick="deleteQuiz('${q.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">ลบชุดสอบ</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function jumpToQuizResults(quizId) {
+      switchTeacherTab('results');
+      const sel = $('results-filter-quiz');
+      if (sel) {
+        sel.value = quizId;
+        renderResultsTable();
+      }
+    }
+
+    function toggleQuizOpen(quizId) {
+      const list = getQuizzes();
+      const q = list.find((item) => item.id === quizId);
+      if (!q || !canManageQuiz(q)) return;
+      q.isOpen = q.isOpen === false ? true : false;
+      saveQuizzes(list);
+      renderQuizzesList();
+      showToast(q.isOpen ? `เปิดรับคำตอบชุด ${q.code} แล้ว` : `ปิดรับคำตอบชุด ${q.code} แล้ว`, 'success');
+    }
+
+    async function deleteQuiz(quizId) {
+      const list = getQuizzes();
+      const q = list.find((item) => item.id === quizId);
+      if (!q || !canManageQuiz(q)) return;
+      const ok = await showConfirmDialog(
+        'ยืนยันการลบชุดแบบทดสอบ',
+        `ต้องการลบชุดแบบทดสอบ "${q.title}" (${q.code}) ใช่หรือไม่?\n(หากมีผลสอบเดิม ระบบจะเก็บประวัติผลสอบไว้ในรายงานพร้อมพื้นหลังสีแดง)`
+      );
+      if (!ok) return;
+      saveQuizzes(list.filter((item) => item.id !== quizId));
+      if (editingQuiz?.id === quizId) editingQuiz = null;
+      renderQuizzesList();
+      showToast(`ลบชุดแบบทดสอบ ${q.code} แล้ว`, 'success');
+    }
+
+    function createBlankQuiz() {
+      return {
+        id: null,
+        code: '',
+        title: '',
+        description: 'กรุณาตั้งใจทำแบบทดสอบด้วยตนเองจนครบทุกข้อ ห้ามสลับหน้าจอ กดปุ่ม Windows, ESC, Alt+Tab หรือออกจากโหมดเต็มหน้าจอ',
+        timeLimit: 30,
+        maxAttempts: 1,
+        onePerPage: false,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        antiLeakMode: 'off',
+        violationPolicy: 'modal',
+        maxViolations: 3,
+        autoSubmitOnLockExit: true,
+        autoSubmitOnScreenshot: false,
+        blockAiAgent: true,
+        blackoutOnBlur: true,
+        mobileStrictSwitch: true,
+        prefixes: [...DEFAULT_PREFIXES],
+        useWhitelist: false,
+        whitelist: [],
+        isOpen: true,
+        ownerUsername: currentUser?.username || 'npwadmin',
+        ownerName: currentUser?.name || 'ผู้ดูแลระบบ',
+        ownerCode: currentUser?.code || 'ADM-001',
+        questions: [{
+          id: uid('q'),
+          type: 'mc',
+          score: 1,
+          text: '',
+          image: '',
+          options: [{ text: 'ตัวเลือกที่ 1', image: '' }, { text: 'ตัวเลือกที่ 2', image: '' }],
+          correctIndex: 0
+        }]
+      };
     }
 
     function openQuizEditor(quizId) {
-      editorState.initialized = true;
-      const existing = quizId ? getQuizzes().find((q) => q.id === quizId) : null;
-      if (existing && !canManageQuiz(existing)) return showToast('คุณไม่มีสิทธิ์แก้ไขชุดแบบทดสอบนี้', 'error');
+      if (quizId) {
+        const found = getQuizzes().find((q) => q.id === quizId);
+        if (!found || !canManageQuiz(found)) return showToast('ไม่มีสิทธิ์แก้ไขชุดแบบทดสอบนี้', 'error');
+        editingQuiz = JSON.parse(JSON.stringify(found));
+        $('editor-heading').textContent = `แก้ไขชุดแบบทดสอบ: ${editingQuiz.code}`;
+        setElVisible($('editor-new-btn'), true);
+      } else {
+        editingQuiz = createBlankQuiz();
+        $('editor-heading').textContent = 'สร้างชุดแบบทดสอบใหม่';
+        setElVisible($('editor-new-btn'), false);
+      }
 
-      editorState.editingId = existing ? existing.id : null;
-      $('editor-heading').textContent = existing ? `แก้ไขชุดแบบทดสอบ: ${existing.code}` : 'สร้างชุดแบบทดสอบใหม่';
-      setElVisible($('editor-new-btn'), !!existing);
+      $('q-title').value = editingQuiz.title || '';
+      $('q-code').value = editingQuiz.code || '';
+      $('q-time').value = editingQuiz.timeLimit ?? 30;
+      $('q-attempts').value = editingQuiz.maxAttempts ?? 1;
+      $('q-desc').value = editingQuiz.description || '';
+      $('q-one-per-page').checked = !!editingQuiz.onePerPage;
+      $('q-shuffle-q').checked = !!editingQuiz.shuffleQuestions;
+      $('q-shuffle-opt').checked = !!editingQuiz.shuffleOptions;
+      $('q-antileak').value = editingQuiz.antiLeakMode || 'off';
+      $('q-policy').value = editingQuiz.violationPolicy || 'modal';
+      $('q-max-viol').value = editingQuiz.maxViolations ?? 3;
+      $('q-autosubmit-lock-exit').checked = editingQuiz.autoSubmitOnLockExit !== false;
+      $('q-autosubmit-ss').checked = !!editingQuiz.autoSubmitOnScreenshot;
+      $('q-block-ai-agent').checked = editingQuiz.blockAiAgent !== false;
+      $('q-blackout').checked = editingQuiz.blackoutOnBlur !== false;
+      $('q-mobile-strict').checked = editingQuiz.mobileStrictSwitch !== false;
+      $('q-use-whitelist').checked = !!editingQuiz.useWhitelist;
 
-      $('q-title').value = existing?.title || '';
-      $('q-code').value = existing?.code || '';
-      $('q-time').value = existing?.timeLimit ?? 30;
-      $('q-attempts').value = existing?.maxAttempts ?? 1;
-      $('q-desc').value = existing?.description || '';
-      $('q-one-per-page').checked = !!existing?.onePerPage;
-      $('q-shuffle-q').checked = !!existing?.shuffleQuestions;
-      $('q-shuffle-opt').checked = !!existing?.shuffleOptions;
-      $('q-antileak').value = existing?.antiLeakMode || 'off';
-      $('q-policy').value = existing?.violationPolicy || 'modal';
-      $('q-max-viol').value = existing?.maxViolations ?? 3;
-      $('q-autosubmit-lock-exit').checked = existing ? (existing.autoSubmitOnLockExit !== false) : true;
-      $('q-autosubmit-ss').checked = !!existing?.autoSubmitOnScreenshot;
-      $('q-block-ai-agent').checked = existing ? (existing.blockAiAgent !== false) : true;
-      $('q-blackout').checked = existing ? (existing.blackoutOnBlur !== false) : true;
-      $('q-mobile-strict').checked = existing ? (existing.mobileStrictSwitch !== false) : true;
-      $('q-use-whitelist').checked = !!existing?.useWhitelist;
-
-      editorState.prefixes = existing?.prefixes?.length ? [...existing.prefixes] : [...DEFAULT_PREFIXES];
-      editorState.whitelist = existing?.whitelist ? JSON.parse(JSON.stringify(existing.whitelist)) : [];
-      editorState.questions = existing?.questions ? JSON.parse(JSON.stringify(existing.questions)) : [];
-
-      renderEditorPrefixes();
+      renderEditorPrefixTags();
       renderWhitelistTable();
       renderEditorQuestions();
       switchTeacherTab('editor');
     }
 
-    function renderEditorPrefixes() {
-      $('editor-prefix-tags').innerHTML = editorState.prefixes.map((p, idx) => `
+    function renderEditorPrefixTags() {
+      const box = $('editor-prefix-tags');
+      const list = editingQuiz?.prefixes || [];
+      box.innerHTML = list.map((p, idx) => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
           ${escapeHtml(p)}
-          <button type="button" onclick="removePrefixTag(${idx})" class="text-rose-500 hover:text-rose-700 font-extrabold">×</button>
+          <button type="button" onclick="removePrefixTag(${idx})" class="text-rose-500 hover:text-rose-700">✕</button>
         </span>
       `).join('');
     }
     function addPrefixTag() {
       const inp = $('new-prefix-input');
-      const v = inp.value.trim();
-      if (!v) return;
-      if (!editorState.prefixes.includes(v)) editorState.prefixes.push(v);
+      const val = (inp?.value || '').trim();
+      if (!val || !editingQuiz) return;
+      if (!editingQuiz.prefixes.includes(val)) editingQuiz.prefixes.push(val);
       inp.value = '';
-      renderEditorPrefixes();
+      renderEditorPrefixTags();
     }
     function removePrefixTag(idx) {
-      editorState.prefixes.splice(idx, 1);
-      renderEditorPrefixes();
+      if (!editingQuiz) return;
+      editingQuiz.prefixes.splice(idx, 1);
+      renderEditorPrefixTags();
     }
     function resetPrefixTags() {
-      editorState.prefixes = [...DEFAULT_PREFIXES];
-      renderEditorPrefixes();
+      if (!editingQuiz) return;
+      editingQuiz.prefixes = [...DEFAULT_PREFIXES];
+      renderEditorPrefixTags();
     }
 
-    // จัดการรายชื่อนักเรียนที่มีสิทธิ์สอบ (บังคับกรอกเฉพาะรหัสนักเรียน)
     function renderWhitelistTable() {
       const tb = $('whitelist-tbody');
-      if (!editorState.whitelist.length) {
-        tb.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-slate-400">ยังไม่มีรายชื่อ (บังคับกรอกเฉพาะรหัสนักเรียน)</td></tr>';
+      const list = editingQuiz?.whitelist || [];
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-slate-400">ยังไม่มีรายชื่อ (กรอกเฉพาะรหัสนักเรียนก็ได้)</td></tr>`;
         return;
       }
-      tb.innerHTML = editorState.whitelist.map((w, i) => `
+      tb.innerHTML = list.map((w, i) => `
         <tr class="border-t border-slate-100">
           <td class="p-2 font-bold text-slate-800">${escapeHtml(w.id)}</td>
           <td class="p-2 text-slate-600">${escapeHtml(w.prefix || '-')}</td>
-          <td class="p-2 text-slate-600">${escapeHtml(w.fname || '-')}</td>
-          <td class="p-2 text-slate-600">${escapeHtml(w.lname || '-')}</td>
-          <td class="p-2 text-right"><button type="button" onclick="removeWhitelistStudent(${i})" class="text-rose-600 font-bold hover:underline">ลบ</button></td>
+          <td class="p-2 text-slate-700">${escapeHtml(w.fname || '-')}</td>
+          <td class="p-2 text-slate-700">${escapeHtml(w.lname || '-')}</td>
+          <td class="p-2 text-right"><button type="button" onclick="removeWhitelistStudent(${i})" class="text-rose-600 hover:underline font-bold">ลบ</button></td>
         </tr>
       `).join('');
     }
 
     function addWhitelistStudent() {
-      const id = $('wl-id').value.trim();
+      if (!editingQuiz) return;
+      const id = ($('wl-id')?.value || '').trim();
+      const prefix = ($('wl-prefix')?.value || '').trim();
+      const fname = ($('wl-fname')?.value || '').trim();
+      const lname = ($('wl-lname')?.value || '').trim();
       if (!id) return showToast('กรุณากรอกรหัสนักเรียน', 'warn');
-      if (editorState.whitelist.some((w) => String(w.id).trim().toLowerCase() === id.toLowerCase())) {
+      if (editingQuiz.whitelist.some((w) => String(w.id).trim().toLowerCase() === id.toLowerCase())) {
         return showToast(`รหัสนักเรียน "${id}" มีอยู่ในรายชื่อแล้ว`, 'warn');
       }
-      editorState.whitelist.push({
-        id,
-        prefix: $('wl-prefix').value.trim(),
-        fname: $('wl-fname').value.trim(),
-        lname: $('wl-lname').value.trim()
-      });
+      editingQuiz.whitelist.push({ id, prefix, fname, lname });
       $('wl-id').value = '';
       $('wl-prefix').value = '';
       $('wl-fname').value = '';
@@ -3416,11 +3615,155 @@
     }
 
     function removeWhitelistStudent(idx) {
-      editorState.whitelist.splice(idx, 1);
+      if (!editingQuiz) return;
+      editingQuiz.whitelist.splice(idx, 1);
       renderWhitelistTable();
     }
 
+    function exportWhitelistExcel() {
+      if (typeof XLSX === 'undefined') return showToast('ไม่พบไลบรารี Excel', 'error');
+      const rows = (editingQuiz?.whitelist || []).length
+        ? editingQuiz.whitelist.map((w) => ({ 'รหัสนักเรียน': w.id, 'คำนำหน้า': w.prefix || '', 'ชื่อ': w.fname || '', 'นามสกุล': w.lname || '' }))
+        : [{ 'รหัสนักเรียน': '66001', 'คำนำหน้า': 'เด็กชาย', 'ชื่อ': 'มานะ', 'นามสกุล': 'ใจดี' }];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'รายชื่อนักเรียน');
+      XLSX.writeFile(wb, `whitelist_${editingQuiz?.code || 'template'}.xlsx`);
+    }
+
+    function importWhitelistExcel(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || typeof XLSX === 'undefined' || !editingQuiz) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          let added = 0;
+          rows.forEach((r) => {
+            const id = String(r['รหัสนักเรียน'] || r['รหัส'] || r['id'] || r['student_id'] || '').trim();
+            if (!id) return;
+            if (editingQuiz.whitelist.some((w) => String(w.id).trim().toLowerCase() === id.toLowerCase())) return;
+            editingQuiz.whitelist.push({
+              id,
+              prefix: String(r['คำนำหน้า'] || r['prefix'] || '').trim(),
+              fname: String(r['ชื่อ'] || r['fname'] || '').trim(),
+              lname: String(r['นามสกุล'] || r['lname'] || '').trim()
+            });
+            added++;
+          });
+          renderWhitelistTable();
+          showToast(`นำเข้ารายชื่อนักเรียนสำเร็จ ${added} คน`, 'success');
+        } catch (_) {
+          showToast('ไม่สามารถอ่านไฟล์ Excel ได้', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    const Q_TYPE_THEMES = {
+      mc: { label: 'ปรนัย (1 คำตอบ)', border: 'border-indigo-400 border-l-[6px] border-l-indigo-600 bg-indigo-50/20', badge: 'bg-indigo-600 text-white' },
+      cb: { label: 'เลือกหลายข้อ', border: 'border-violet-400 border-l-[6px] border-l-violet-600 bg-violet-50/20', badge: 'bg-violet-600 text-white' },
+      short: { label: 'คำตอบสั้น / สมการ', border: 'border-emerald-400 border-l-[6px] border-l-emerald-600 bg-emerald-50/20', badge: 'bg-emerald-600 text-white' },
+      rating: { label: 'เรทติ้งสเกล', border: 'border-amber-400 border-l-[6px] border-l-amber-500 bg-amber-50/25', badge: 'bg-amber-600 text-white' }
+    };
+
+    function renderEditorQuestions() {
+      const list = editingQuiz?.questions || [];
+      $('editor-q-count').textContent = String(list.length);
+      const container = $('editor-questions-list');
+
+      if (!list.length) {
+        container.innerHTML = `<div class="p-8 rounded-2xl border-2 border-dashed border-slate-300 text-center text-sm text-slate-500">ยังไม่มีข้อคำถาม กรุณากดปุ่มเพิ่มข้อสอบด้านล่าง</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((q, qi) => {
+        const theme = Q_TYPE_THEMES[q.type] || Q_TYPE_THEMES.mc;
+        let detailHtml = '';
+
+        if (q.type === 'mc' || q.type === 'cb') {
+          const isMc = q.type === 'mc';
+          detailHtml = `<div class="space-y-2.5 pt-2">` + (q.options || []).map((opt, oi) => {
+            const isCorrect = isMc ? Number(q.correctIndex) === oi : (q.correctIndices || []).includes(oi);
+            return `
+              <div class="rounded-2xl border ${isCorrect ? 'border-emerald-400 bg-emerald-50/50' : 'border-slate-200 bg-white'} p-3 space-y-2">
+                <div class="flex items-center gap-2">
+                  <input type="${isMc ? 'radio' : 'checkbox'}" name="ed_corr_${q.id}" ${isCorrect ? 'checked' : ''} onchange="setEditorOptionCorrect(${qi}, ${oi}, this.checked)" class="w-4 h-4 accent-emerald-600 shrink-0" title="เลือกเป็นคำตอบที่ถูกต้อง" />
+                  <input id="ed_opt_${qi}_${oi}" type="text" value="${escapeHtml(opt.text)}" oninput="updateEditorOptionText(${qi}, ${oi}, this.value)" placeholder="ข้อความตัวเลือกที่ ${oi + 1}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                  <button type="button" onclick="openMathKeyboardForEditor('option', ${qi}, ${oi})" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold" title="แป้นพิมพ์สมการ">Σ</button>
+                  <label class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer" title="แนบรูปตัวเลือก">🖼️<input type="file" accept="image/*" onchange="uploadEditorImage(event, 'option', ${qi}, ${oi})" class="hidden" /></label>
+                  <button type="button" onclick="removeEditorOption(${qi}, ${oi})" class="px-2 py-2 text-rose-500 hover:text-rose-700 font-bold text-sm" title="ลบตัวเลือก">✕</button>
+                </div>
+                <div id="ed_opt_prev_${qi}_${oi}" class="text-xs text-slate-600 pl-6">${opt.text ? renderMathHtml(opt.text) : ''}</div>
+                ${opt.image ? `<div class="pl-6 flex items-center gap-2"><img src="${opt.image}" class="h-16 rounded-lg border border-slate-200" /><button type="button" onclick="clearEditorImage('option', ${qi}, ${oi})" class="text-xs text-rose-600 font-bold hover:underline">ลบรูป</button></div>` : ''}
+              </div>`;
+          }).join('') + `
+            <button type="button" onclick="addEditorOption(${qi})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 px-2 py-1">+ เพิ่มตัวเลือก</button>
+          </div>`;
+        } else if (q.type === 'short') {
+          detailHtml = `
+            <div class="pt-2 space-y-2">
+              <label class="block text-xs font-bold text-emerald-800">เฉลยคำตอบที่ยอมรับ (คั่นหลายคำตอบด้วยเครื่องหมาย ; หรือ |)</label>
+              <div class="flex gap-2">
+                <input id="ed_short_${qi}" type="text" value="${escapeHtml(q.correctAnswer || '')}" oninput="updateEditorShortAnswer(${qi}, this.value)" placeholder="เช่น 5 หรือ \\frac{1}{2};0.5" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm" />
+                <button type="button" onclick="openMathKeyboardForEditor('short', ${qi})" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Σ คณิต</button>
+              </div>
+              <div id="ed_short_prev_${qi}" class="text-xs text-emerald-700">${q.correctAnswer ? `พรีวิวเฉลย: ${renderMathHtml(q.correctAnswer)}` : ''}</div>
+            </div>`;
+        } else if (q.type === 'rating') {
+          detailHtml = `
+            <div class="pt-2 grid sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ระดับสูงสุด (2-10)</label>
+                <input type="number" min="2" max="10" value="${q.ratingMax || 5}" oninput="editingQuiz.questions[${qi}].ratingMax = Math.max(2, Math.min(10, parseInt(this.value,10)||5))" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">คำอธิบายระดับต่ำสุด</label>
+                <input type="text" value="${escapeHtml(q.ratingMinLabel || 'น้อยที่สุด')}" oninput="editingQuiz.questions[${qi}].ratingMinLabel = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">คำอธิบายระดับสูงสุด</label>
+                <input type="text" value="${escapeHtml(q.ratingMaxLabel || 'มากที่สุด')}" oninput="editingQuiz.questions[${qi}].ratingMaxLabel = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="rounded-3xl border-2 ${theme.border} p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${theme.badge}">ข้อที่ ${qi + 1}</span>
+                <span class="text-xs font-bold text-slate-700">${theme.label}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-600">คะแนน:</span>
+                <input type="number" min="0" step="0.5" value="${q.score ?? 1}" oninput="editingQuiz.questions[${qi}].score = Math.max(0, parseFloat(this.value)||0)" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-center font-bold" />
+                <button type="button" onclick="moveEditorQuestion(${qi}, -1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนขึ้น">↑</button>
+                <button type="button" onclick="moveEditorQuestion(${qi}, 1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold" title="เลื่อนลง">↓</button>
+                <button type="button" onclick="deleteEditorQuestion(${qi})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">ลบ</button>
+              </div>
+            </div>
+
+            <div class="flex gap-2 items-start">
+              <textarea id="ed_q_${qi}" rows="2" oninput="updateEditorQuestionText(${qi}, this.value)" placeholder="พิมพ์โจทย์คำถามข้อที่ ${qi + 1}..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-white text-sm">${escapeHtml(q.text || '')}</textarea>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button type="button" onclick="openMathKeyboardForEditor('question', ${qi})" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold">Σ คณิต</button>
+                <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold text-center cursor-pointer">🖼️ รูป<input type="file" accept="image/*" onchange="uploadEditorImage(event, 'question', ${qi})" class="hidden" /></label>
+              </div>
+            </div>
+
+            <div id="ed_q_prev_${qi}" class="text-sm text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200/70 min-h-[30px]">${q.text ? renderMathHtml(q.text) : '<span class="text-xs text-slate-400">พรีวิวโจทย์และสมการ</span>'}</div>
+            ${q.image ? `<div class="flex items-center gap-3"><img src="${q.image}" class="max-h-36 rounded-xl border border-slate-200" /><button type="button" onclick="clearEditorImage('question', ${qi})" class="text-xs text-rose-600 font-bold hover:underline">ลบรูปประกอบ</button></div>` : ''}
+            ${detailHtml}
+          </div>`;
+      }).join('');
+    }
+
     function addEditorQuestion(type) {
+      if (!editingQuiz) return;
       const base = { id: uid('q'), type, score: 1, text: '', image: '' };
       if (type === 'mc') {
         base.options = [{ text: 'ตัวเลือกที่ 1', image: '' }, { text: 'ตัวเลือกที่ 2', image: '' }];
@@ -3435,531 +3778,611 @@
         base.ratingMinLabel = 'น้อยที่สุด';
         base.ratingMaxLabel = 'มากที่สุด';
       }
-      editorState.questions.push(base);
-      renderEditorQuestions();
-      const cards = $('editor-questions-list').children;
-      if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function moveEditorQuestion(idx, delta) {
-      const target = idx + delta;
-      if (target < 0 || target >= editorState.questions.length) return;
-      [editorState.questions[idx], editorState.questions[target]] = [editorState.questions[target], editorState.questions[idx]];
+      editingQuiz.questions.push(base);
       renderEditorQuestions();
     }
 
-    function removeEditorQuestion(idx) {
-      editorState.questions.splice(idx, 1);
+    function moveEditorQuestion(qi, delta) {
+      const qs = editingQuiz?.questions;
+      if (!qs) return;
+      const target = qi + delta;
+      if (target < 0 || target >= qs.length) return;
+      [qs[qi], qs[target]] = [qs[target], qs[qi]];
       renderEditorQuestions();
     }
 
-    function addEditorOption(qIdx) {
-      const q = editorState.questions[qIdx];
-      if (!q || !Array.isArray(q.options)) return;
+    function deleteEditorQuestion(qi) {
+      if (!editingQuiz) return;
+      editingQuiz.questions.splice(qi, 1);
+      renderEditorQuestions();
+    }
+
+    function updateEditorQuestionText(qi, val) {
+      if (!editingQuiz?.questions[qi]) return;
+      editingQuiz.questions[qi].text = val;
+      const prev = $(`ed_q_prev_${qi}`);
+      if (prev) prev.innerHTML = val ? renderMathHtml(val) : '<span class="text-xs text-slate-400">พรีวิวโจทย์และสมการ</span>';
+    }
+
+    function updateEditorOptionText(qi, oi, val) {
+      if (!editingQuiz?.questions[qi]?.options?.[oi]) return;
+      editingQuiz.questions[qi].options[oi].text = val;
+      const prev = $(`ed_opt_prev_${qi}_${oi}`);
+      if (prev) prev.innerHTML = val ? renderMathHtml(val) : '';
+    }
+
+    function updateEditorShortAnswer(qi, val) {
+      if (!editingQuiz?.questions[qi]) return;
+      editingQuiz.questions[qi].correctAnswer = val;
+      const prev = $(`ed_short_prev_${qi}`);
+      if (prev) prev.innerHTML = val ? `พรีวิวเฉลย: ${renderMathHtml(val)}` : '';
+    }
+
+    function setEditorOptionCorrect(qi, oi, checked) {
+      const q = editingQuiz?.questions[qi];
+      if (!q) return;
+      if (q.type === 'mc') {
+        q.correctIndex = oi;
+      } else if (q.type === 'cb') {
+        const set = new Set(q.correctIndices || []);
+        if (checked) set.add(oi);
+        else set.delete(oi);
+        q.correctIndices = Array.from(set).sort((a, b) => a - b);
+      }
+      renderEditorQuestions();
+    }
+
+    function addEditorOption(qi) {
+      const q = editingQuiz?.questions[qi];
+      if (!q) return;
       q.options.push({ text: `ตัวเลือกที่ ${q.options.length + 1}`, image: '' });
       renderEditorQuestions();
     }
 
-    function removeEditorOption(qIdx, oIdx) {
-      const q = editorState.questions[qIdx];
+    function removeEditorOption(qi, oi) {
+      const q = editingQuiz?.questions[qi];
       if (!q || q.options.length <= 2) return showToast('ต้องมีอย่างน้อย 2 ตัวเลือก', 'warn');
-      q.options.splice(oIdx, 1);
-      if (q.type === 'mc' && q.correctIndex >= q.options.length) q.correctIndex = 0;
-      if (q.type === 'cb') {
-        q.correctIndices = (q.correctIndices || []).filter((i) => i !== oIdx).map((i) => (i > oIdx ? i - 1 : i));
+      q.options.splice(oi, 1);
+      if (q.type === 'mc') {
+        if (q.correctIndex === oi) q.correctIndex = 0;
+        else if (q.correctIndex > oi) q.correctIndex--;
+      } else if (q.type === 'cb') {
+        q.correctIndices = (q.correctIndices || []).filter((i) => i !== oi).map((i) => (i > oi ? i - 1 : i));
       }
       renderEditorQuestions();
     }
 
-    function handleEditorImageUpload(e, qIdx, oIdx = null) {
+    function uploadEditorImage(e, scope, qi, oi) {
       const file = e.target.files?.[0];
-      if (!file) return;
+      e.target.value = '';
+      if (!file || !editingQuiz?.questions[qi]) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 900;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxSide || h > maxSide) {
-            const r = Math.min(maxSide / w, maxSide / h);
-            w = Math.round(w * r);
-            h = Math.round(h * r);
-          }
-          const cv = document.createElement('canvas');
-          cv.width = w;
-          cv.height = h;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = cv.toDataURL('image/jpeg', 0.82);
-          if (oIdx === null) editorState.questions[qIdx].image = dataUrl;
-          else editorState.questions[qIdx].options[oIdx].image = dataUrl;
-          renderEditorQuestions();
-        };
-        img.src = reader.result;
+      reader.onload = (ev) => {
+        if (scope === 'question') editingQuiz.questions[qi].image = ev.target.result;
+        else if (scope === 'option' && editingQuiz.questions[qi].options?.[oi]) editingQuiz.questions[qi].options[oi].image = ev.target.result;
+        renderEditorQuestions();
       };
       reader.readAsDataURL(file);
     }
 
-    function renderEditorQuestions() {
-      $('editor-q-count').textContent = String(editorState.questions.length);
-      const list = $('editor-questions-list');
-      if (!editorState.questions.length) {
-        list.innerHTML = '<div class="rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">ยังไม่มีข้อคำถาม กดปุ่มเพิ่มข้อสอบด้านล่างเพื่อเริ่มต้น</div>';
-        return;
-      }
-
-      const typeStyles = {
-        mc: { label: 'ปรนัย (1 คำตอบ)', card: 'border-indigo-300 border-l-[6px] border-l-indigo-600 bg-indigo-50/20', badge: 'bg-indigo-600 text-white' },
-        cb: { label: 'เลือกหลายข้อ', card: 'border-violet-300 border-l-[6px] border-l-violet-600 bg-violet-50/20', badge: 'bg-violet-600 text-white' },
-        short: { label: 'คำตอบสั้น / สมการ', card: 'border-emerald-300 border-l-[6px] border-l-emerald-600 bg-emerald-50/20', badge: 'bg-emerald-600 text-white' },
-        rating: { label: 'เรทติ้งสเกล', card: 'border-amber-300 border-l-[6px] border-l-amber-500 bg-amber-50/20', badge: 'bg-amber-500 text-white' }
-      };
-
-      list.innerHTML = editorState.questions.map((q, idx) => {
-        const st = typeStyles[q.type] || typeStyles.mc;
-        let optsHtml = '';
-        if (q.type === 'mc' || q.type === 'cb') {
-          optsHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => {
-            const isChecked = q.type === 'mc' ? Number(q.correctIndex) === oi : (q.correctIndices || []).includes(oi);
-            return `
-              <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <input type="${q.type === 'mc' ? 'radio' : 'checkbox'}" name="ed_corr_${q.id}" ${isChecked ? 'checked' : ''} onchange="${q.type === 'mc' ? `editorState.questions[${idx}].correctIndex=${oi}` : `toggleEditorCbCorrect(${idx},${oi})`}" class="w-4 h-4 accent-emerald-600 shrink-0" title="เลือกเป็นคำตอบที่ถูกต้อง" />
-                  <input type="text" value="${escapeHtml(opt.text)}" oninput="editorState.questions[${idx}].options[${oi}].text=this.value; $('ed_opt_prev_${idx}_${oi}').innerHTML=renderMathHtml(this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-                  <button type="button" onclick="openMathKeyboard(editorState.questions[${idx}].options[${oi}].text, 'สมการตัวเลือกข้อ ${idx + 1}', (v)=>{editorState.questions[${idx}].options[${oi}].text=v; renderEditorQuestions();})" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Σ</button>
-                  <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">🖼️<input type="file" accept="image/*" onchange="handleEditorImageUpload(event, ${idx}, ${oi})" class="hidden" /></label>
-                  <button type="button" onclick="removeEditorOption(${idx}, ${oi})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5">✕</button>
-                </div>
-                <div id="ed_opt_prev_${idx}_${oi}" class="text-xs text-slate-500 pl-6">${renderMathHtml(opt.text)}</div>
-                ${opt.image ? `<div class="pl-6 flex items-center gap-2"><img src="${opt.image}" class="h-14 rounded-lg border" /><button type="button" onclick="editorState.questions[${idx}].options[${oi}].image=''; renderEditorQuestions()" class="text-xs text-rose-600 underline">ลบรูป</button></div>` : ''}
-              </div>`;
-          }).join('') + `
-            <button type="button" onclick="addEditorOption(${idx})" class="text-xs font-bold text-indigo-600 hover:underline pt-1">+ เพิ่มตัวเลือก</button>
-          </div>`;
-        } else if (q.type === 'short') {
-          optsHtml = `
-            <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
-              <label class="block text-xs font-bold text-slate-600">เฉลยคำตอบ (รองรับหลายคำตอบคั่นด้วย ; เช่น 5;5.0)</label>
-              <div class="flex gap-2">
-                <input type="text" value="${escapeHtml(q.correctAnswer || '')}" oninput="editorState.questions[${idx}].correctAnswer=this.value" placeholder="กรอกคำตอบที่ถูกต้อง..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                <button type="button" onclick="openMathKeyboard(editorState.questions[${idx}].correctAnswer || '', 'เฉลยสมการข้อ ${idx + 1}', (v)=>{editorState.questions[${idx}].correctAnswer=v; renderEditorQuestions();})" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Σ คณิต</button>
-              </div>
-            </div>`;
-        } else if (q.type === 'rating') {
-          optsHtml = `
-            <div class="grid sm:grid-cols-3 gap-2 rounded-xl bg-white border border-slate-200 p-3">
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">ระดับสูงสุด (2–10)</label><input type="number" min="2" max="10" value="${q.ratingMax || 5}" oninput="editorState.questions[${idx}].ratingMax=parseInt(this.value,10)||5" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">ป้ายค่าต่ำสุด</label><input type="text" value="${escapeHtml(q.ratingMinLabel || '')}" oninput="editorState.questions[${idx}].ratingMinLabel=this.value" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">ป้ายค่าสูงสุด</label><input type="text" value="${escapeHtml(q.ratingMaxLabel || '')}" oninput="editorState.questions[${idx}].ratingMaxLabel=this.value" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" /></div>
-            </div>`;
-        }
-
-        return `
-          <div class="rounded-2xl border-2 ${st.card} p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-200/80">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${st.badge}">ข้อที่ ${idx + 1}</span>
-                <span class="text-xs font-bold text-slate-700">${st.label}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs text-slate-600 font-semibold">คะแนน:</span>
-                <input type="number" min="0" step="0.5" value="${q.score || 1}" oninput="editorState.questions[${idx}].score=parseFloat(this.value)||1" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-center font-bold" />
-                <button type="button" onclick="moveEditorQuestion(${idx}, -1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">↑</button>
-                <button type="button" onclick="moveEditorQuestion(${idx}, 1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">↓</button>
-                <button type="button" onclick="removeEditorQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">ลบ</button>
-              </div>
-            </div>
-
-            <div class="flex gap-2 items-start">
-              <textarea rows="2" placeholder="พิมพ์โจทย์คำถามที่นี่..." oninput="editorState.questions[${idx}].text=this.value; $('ed_q_prev_${idx}').innerHTML=renderMathHtml(this.value)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">${escapeHtml(q.text)}</textarea>
-              <div class="flex flex-col gap-1.5 shrink-0">
-                <button type="button" onclick="openMathKeyboard(editorState.questions[${idx}].text, 'สมการโจทย์ข้อ ${idx + 1}', (v)=>{editorState.questions[${idx}].text=v; renderEditorQuestions();})" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">Σ คณิต</button>
-                <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold text-center cursor-pointer">🖼️ รูป<input type="file" accept="image/*" onchange="handleEditorImageUpload(event, ${idx}, null)" class="hidden" /></label>
-              </div>
-            </div>
-            <div id="ed_q_prev_${idx}" class="text-sm text-slate-700 px-1">${renderMathHtml(q.text)}</div>
-            ${q.image ? `<div class="flex items-center gap-3"><img src="${q.image}" class="max-h-36 rounded-xl border bg-white" /><button type="button" onclick="editorState.questions[${idx}].image=''; renderEditorQuestions()" class="text-xs text-rose-600 font-bold underline">ลบรูปประกอบโจทย์</button></div>` : ''}
-            ${optsHtml}
-          </div>`;
-      }).join('');
+    function clearEditorImage(scope, qi, oi) {
+      if (!editingQuiz?.questions[qi]) return;
+      if (scope === 'question') editingQuiz.questions[qi].image = '';
+      else if (scope === 'option' && editingQuiz.questions[qi].options?.[oi]) editingQuiz.questions[qi].options[oi].image = '';
+      renderEditorQuestions();
     }
 
-    function toggleEditorCbCorrect(qIdx, oIdx) {
-      const q = editorState.questions[qIdx];
-      if (!Array.isArray(q.correctIndices)) q.correctIndices = [];
-      const p = q.correctIndices.indexOf(oIdx);
-      if (p >= 0) q.correctIndices.splice(p, 1);
-      else q.correctIndices.push(oIdx);
+    function openMathKeyboardForEditor(scope, qi, oi) {
+      const q = editingQuiz?.questions[qi];
+      if (!q) return;
+      if (scope === 'question') {
+        openMathKeyboard(q.text || '', `Σ พิมพ์โจทย์ข้อที่ ${qi + 1}`, (val) => {
+          const el = $(`ed_q_${qi}`);
+          if (el) el.value = val;
+          updateEditorQuestionText(qi, val);
+        });
+      } else if (scope === 'option' && q.options?.[oi]) {
+        openMathKeyboard(q.options[oi].text || '', `Σ พิมพ์ตัวเลือกที่ ${oi + 1} (ข้อที่ ${qi + 1})`, (val) => {
+          const el = $(`ed_opt_${qi}_${oi}`);
+          if (el) el.value = val;
+          updateEditorOptionText(qi, oi, val);
+        });
+      } else if (scope === 'short') {
+        openMathKeyboard(q.correctAnswer || '', `Σ พิมพ์เฉลยข้อที่ ${qi + 1}`, (val) => {
+          const el = $(`ed_short_${qi}`);
+          if (el) el.value = val;
+          updateEditorShortAnswer(qi, val);
+        });
+      }
     }
 
     function saveCurrentQuiz() {
-      const title = $('q-title').value.trim();
+      if (!editingQuiz || !currentUser) return;
+      const title = ($('q-title')?.value || '').trim();
       if (!title) return showToast('กรุณากรอกชื่อชุดแบบทดสอบ', 'warn');
-      if (!editorState.questions.length) return showToast('กรุณาเพิ่มข้อคำถามอย่างน้อย 1 ข้อ', 'warn');
+      if (!editingQuiz.questions.length) return showToast('กรุณาเพิ่มข้อคำถามอย่างน้อย 1 ข้อ', 'warn');
 
-      let code = $('q-code').value.trim().toUpperCase();
-      let autoGen = false;
+      let code = ($('q-code')?.value || '').trim().toUpperCase();
+      let autoGenerated = false;
       if (!code) {
         code = generateUniqueQuizCode();
         $('q-code').value = code;
-        autoGen = true;
+        autoGenerated = true;
       }
 
-      const quizzes = getQuizzes();
-      const dup = quizzes.find((q) => (q.code || '').toUpperCase() === code && q.id !== editorState.editingId);
-      if (dup) return showToast(`รหัสชุดสอบ "${code}" ซ้ำกับชุดอื่น กรุณาเปลี่ยนรหัส`, 'error');
+      const list = getQuizzes();
+      const dup = list.find((q) => (q.code || '').toUpperCase() === code && q.id !== editingQuiz.id);
+      if (dup) return showToast(`รหัสชุดแบบทดสอบ "${code}" ถูกใช้งานแล้ว กรุณาเปลี่ยนรหัสหรือเว้นว่างเพื่อสุ่มใหม่`, 'error');
 
-      const existing = editorState.editingId ? quizzes.find((q) => q.id === editorState.editingId) : null;
-      const obj = {
-        id: existing ? existing.id : uid('quiz'),
-        code,
-        title,
-        description: $('q-desc').value.trim(),
-        timeLimit: Math.max(0, parseInt($('q-time').value, 10) || 0),
-        maxAttempts: Math.max(1, parseInt($('q-attempts').value, 10) || 1),
-        onePerPage: $('q-one-per-page').checked,
-        shuffleQuestions: $('q-shuffle-q').checked,
-        shuffleOptions: $('q-shuffle-opt').checked,
-        antiLeakMode: $('q-antileak').value,
-        violationPolicy: $('q-policy').value,
-        maxViolations: Math.max(1, parseInt($('q-max-viol').value, 10) || 3),
-        autoSubmitOnLockExit: $('q-autosubmit-lock-exit').checked,
-        autoSubmitOnScreenshot: $('q-autosubmit-ss').checked,
-        blockAiAgent: $('q-block-ai-agent').checked,
-        blackoutOnBlur: $('q-blackout').checked,
-        mobileStrictSwitch: $('q-mobile-strict').checked,
-        prefixes: editorState.prefixes.length ? [...editorState.prefixes] : [...DEFAULT_PREFIXES],
-        useWhitelist: $('q-use-whitelist').checked,
-        whitelist: JSON.parse(JSON.stringify(editorState.whitelist)),
-        isOpen: existing ? existing.isOpen !== false : true,
-        ownerUsername: existing ? existing.ownerUsername : currentUser.username,
-        ownerName: existing ? existing.ownerName : currentUser.name,
-        ownerCode: existing ? existing.ownerCode : currentUser.code,
-        createdAt: existing ? existing.createdAt : Date.now(),
-        questions: JSON.parse(JSON.stringify(editorState.questions))
-      };
+      editingQuiz.title = title;
+      editingQuiz.code = code;
+      editingQuiz.timeLimit = Math.max(0, parseInt($('q-time')?.value || '0', 10) || 0);
+      editingQuiz.maxAttempts = Math.max(1, parseInt($('q-attempts')?.value || '1', 10) || 1);
+      editingQuiz.description = ($('q-desc')?.value || '').trim();
+      editingQuiz.onePerPage = !!$('q-one-per-page')?.checked;
+      editingQuiz.shuffleQuestions = !!$('q-shuffle-q')?.checked;
+      editingQuiz.shuffleOptions = !!$('q-shuffle-opt')?.checked;
+      editingQuiz.antiLeakMode = $('q-antileak')?.value || 'off';
+      editingQuiz.violationPolicy = $('q-policy')?.value || 'modal';
+      editingQuiz.maxViolations = Math.max(1, parseInt($('q-max-viol')?.value || '3', 10) || 3);
+      editingQuiz.autoSubmitOnLockExit = !!$('q-autosubmit-lock-exit')?.checked;
+      editingQuiz.autoSubmitOnScreenshot = !!$('q-autosubmit-ss')?.checked;
+      editingQuiz.blockAiAgent = !!$('q-block-ai-agent')?.checked;
+      editingQuiz.blackoutOnBlur = !!$('q-blackout')?.checked;
+      editingQuiz.mobileStrictSwitch = !!$('q-mobile-strict')?.checked;
+      editingQuiz.useWhitelist = !!$('q-use-whitelist')?.checked;
 
-      if (existing) {
-        const idx = quizzes.findIndex((q) => q.id === existing.id);
-        quizzes[idx] = obj;
+      if (editingQuiz.id) {
+        const idx = list.findIndex((q) => q.id === editingQuiz.id);
+        if (idx >= 0) list[idx] = JSON.parse(JSON.stringify(editingQuiz));
       } else {
-        quizzes.unshift(obj);
+        editingQuiz.id = uid('quiz');
+        editingQuiz.createdAt = Date.now();
+        editingQuiz.ownerUsername = currentUser.username;
+        editingQuiz.ownerName = currentUser.name;
+        editingQuiz.ownerCode = currentUser.code || currentUser.username;
+        list.unshift(JSON.parse(JSON.stringify(editingQuiz)));
       }
-      saveQuizzes(quizzes);
-      editorState.editingId = obj.id;
-      showToast(autoGen ? `บันทึกสำเร็จ (สุ่มรหัสอัตโนมัติ: ${code})` : `บันทึกชุดแบบทดสอบ "${code}" เรียบร้อยแล้ว`, 'success');
+      saveQuizzes(list);
+      showToast(autoGenerated ? `บันทึกเรียบร้อย! ระบบสุ่มรหัสชุดสอบ: ${code}` : `บันทึกชุดแบบทดสอบ ${code} เรียบร้อยแล้ว`, 'success');
       switchTeacherTab('quizzes');
     }
 
-    // นำเข้า-ส่งออก Excel (รายชื่อนักเรียน & ข้อคำถาม)
-    function exportWhitelistExcel() {
-      const rows = editorState.whitelist.length
-        ? editorState.whitelist.map((w) => ({ 'รหัสนักเรียน': w.id, 'คำนำหน้า': w.prefix || '', 'ชื่อ': w.fname || '', 'นามสกุล': w.lname || '' }))
-        : [{ 'รหัสนักเรียน': '66001', 'คำนำหน้า': 'เด็กชาย', 'ชื่อ': 'มานะ', 'นามสกุล': 'ใจดี' }];
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Whitelist');
-      XLSX.writeFile(wb, 'student_whitelist.xlsx');
-    }
-
-    function importWhitelistExcel(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const wb = XLSX.read(ev.target.result, { type: 'array' });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-          let added = 0;
-          rows.forEach((r) => {
-            const id = String(r['รหัสนักเรียน'] ?? r['id'] ?? r['รหัส'] ?? '').trim();
-            if (!id) return;
-            if (!editorState.whitelist.some((w) => String(w.id).toLowerCase() === id.toLowerCase())) {
-              editorState.whitelist.push({
-                id,
-                prefix: String(r['คำนำหน้า'] ?? r['prefix'] ?? '').trim(),
-                fname: String(r['ชื่อ'] ?? r['fname'] ?? '').trim(),
-                lname: String(r['นามสกุล'] ?? r['lname'] ?? '').trim()
-              });
-              added++;
-            }
-          });
-          renderWhitelistTable();
-          showToast(`นำเข้ารายชื่อสำเร็จ ${added} รายการ`, 'success');
-        } catch (_) {
-          showToast('ไฟล์ Excel ไม่ถูกต้อง', 'error');
-        }
-        e.target.value = '';
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
     function exportQuestionsExcel() {
-      const rows = editorState.questions.length
-        ? editorState.questions.map((q) => ({
-            type: q.type,
-            score: q.score || 1,
-            question: q.text || '',
-            opt1: q.options?.[0]?.text || '',
-            opt2: q.options?.[1]?.text || '',
-            opt3: q.options?.[2]?.text || '',
-            opt4: q.options?.[3]?.text || '',
-            answer: q.type === 'mc' ? String((q.correctIndex || 0) + 1)
-              : q.type === 'cb' ? (q.correctIndices || []).map((i) => i + 1).join(',')
-              : q.type === 'short' ? (q.correctAnswer || '')
+      if (typeof XLSX === 'undefined' || !editingQuiz) return showToast('ไม่พบไลบรารี Excel', 'error');
+      const rows = (editingQuiz.questions || []).map((q, i) => ({
+        'ข้อที่': i + 1,
+        'ประเภท(mc/cb/short/rating)': q.type,
+        'โจทย์': q.text || '',
+        'คะแนน': q.score ?? 1,
+        'ตัวเลือก1': q.options?.[0]?.text || '',
+        'ตัวเลือก2': q.options?.[1]?.text || '',
+        'ตัวเลือก3': q.options?.[2]?.text || '',
+        'ตัวเลือก4': q.options?.[3]?.text || '',
+        'เฉลย': q.type === 'mc'
+          ? String((q.correctIndex ?? 0) + 1)
+          : q.type === 'cb'
+            ? (q.correctIndices || []).map((k) => k + 1).join(',')
+            : q.type === 'short'
+              ? (q.correctAnswer || '')
               : String(q.ratingMax || 5)
-          }))
-        : [{ type: 'mc', score: 1, question: '2 + 2 เท่ากับเท่าใด', opt1: '3', opt2: '4', opt3: '5', opt4: '6', answer: '2' }];
-      const ws = XLSX.utils.json_to_sheet(rows);
+      }));
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Questions');
-      XLSX.writeFile(wb, 'questions_template.xlsx');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'ข้อคำถาม');
+      XLSX.writeFile(wb, `questions_${editingQuiz.code || 'template'}.xlsx`);
     }
 
     function importQuestionsExcel(e) {
       const file = e.target.files?.[0];
-      if (!file) return;
+      e.target.value = '';
+      if (!file || typeof XLSX === 'undefined' || !editingQuiz) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
           const wb = XLSX.read(ev.target.result, { type: 'array' });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
           let added = 0;
           rows.forEach((r) => {
-            const text = String(r.question ?? r['คำถาม'] ?? '').trim();
+            const text = String(r['โจทย์'] || r['question'] || '').trim();
             if (!text) return;
-            const type = ['mc', 'cb', 'short', 'rating'].includes(String(r.type || '').toLowerCase()) ? String(r.type).toLowerCase() : 'mc';
-            const q = { id: uid('q'), type, score: parseFloat(r.score) || 1, text, image: '' };
+            const rawType = String(r['ประเภท(mc/cb/short/rating)'] || r['ประเภท'] || r['type'] || 'mc').trim().toLowerCase();
+            const type = ['mc', 'cb', 'short', 'rating'].includes(rawType) ? rawType : 'mc';
+            const score = Math.max(0, parseFloat(r['คะแนน'] || r['score'] || 1) || 1);
+            const q = { id: uid('q'), type, score, text, image: '' };
             if (type === 'mc' || type === 'cb') {
-              q.options = [r.opt1, r.opt2, r.opt3, r.opt4].filter((x) => x !== undefined && String(x).trim() !== '').map((x) => ({ text: String(x).trim(), image: '' }));
-              if (q.options.length < 2) q.options = [{ text: 'ตัวเลือก 1', image: '' }, { text: 'ตัวเลือก 2', image: '' }];
-              if (type === 'mc') q.correctIndex = Math.max(0, (parseInt(r.answer, 10) || 1) - 1);
-              else q.correctIndices = String(r.answer || '1').split(',').map((n) => Math.max(0, (parseInt(n, 10) || 1) - 1));
+              const opts = [r['ตัวเลือก1'], r['ตัวเลือก2'], r['ตัวเลือก3'], r['ตัวเลือก4']]
+                .map((v) => String(v || '').trim())
+                .filter(Boolean)
+                .map((t) => ({ text: t, image: '' }));
+              q.options = opts.length >= 2 ? opts : [{ text: 'ตัวเลือกที่ 1', image: '' }, { text: 'ตัวเลือกที่ 2', image: '' }];
+              const ansRaw = String(r['เฉลย'] || r['answer'] || '1').trim();
+              if (type === 'mc') {
+                q.correctIndex = Math.max(0, Math.min(q.options.length - 1, (parseInt(ansRaw, 10) || 1) - 1));
+              } else {
+                q.correctIndices = ansRaw.split(/[,;]/).map((n) => parseInt(n.trim(), 10) - 1).filter((n) => n >= 0 && n < q.options.length);
+              }
             } else if (type === 'short') {
-              q.correctAnswer = String(r.answer ?? '').trim();
-            } else {
-              q.ratingMax = parseInt(r.answer, 10) || 5;
+              q.correctAnswer = String(r['เฉลย'] || r['answer'] || '').trim();
+            } else if (type === 'rating') {
+              q.ratingMax = Math.max(2, Math.min(10, parseInt(r['เฉลย'] || 5, 10) || 5));
               q.ratingMinLabel = 'น้อยที่สุด';
               q.ratingMaxLabel = 'มากที่สุด';
             }
-            editorState.questions.push(q);
+            editingQuiz.questions.push(q);
             added++;
           });
           renderEditorQuestions();
           showToast(`นำเข้าข้อสอบสำเร็จ ${added} ข้อ`, 'success');
         } catch (_) {
-          showToast('ไม่สามารถอ่านไฟล์ Excel ได้', 'error');
+          showToast('ไม่สามารถอ่านไฟล์ข้อสอบ Excel ได้', 'error');
         }
-        e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
     /* =========================================================================
-       11. รายงานผลสอบ (เรียงล่าสุดก่อน + สีแยกชัด + พื้นหลังแดงถ้าชุดถูกลบ + ปุ่มลบผล)
+       11. รายงานผลสอบและการคำนวณค่าสถิติพื้นฐาน (Max, Min, Mean, SD, Z-score, Percentile)
        ========================================================================= */
     const REPORT_CARD_THEMES = [
-      { border: 'border-indigo-400 border-l-[6px] border-l-indigo-600', bg: 'bg-white', header: 'bg-indigo-50/90 border-b border-indigo-200', badge: 'bg-indigo-600 text-white', thead: 'bg-indigo-50/60 text-indigo-900', statBorder: 'border-indigo-200' },
-      { border: 'border-emerald-400 border-l-[6px] border-l-emerald-600', bg: 'bg-white', header: 'bg-emerald-50/90 border-b border-emerald-200', badge: 'bg-emerald-600 text-white', thead: 'bg-emerald-50/60 text-emerald-900', statBorder: 'border-emerald-200' },
-      { border: 'border-amber-400 border-l-[6px] border-l-amber-500', bg: 'bg-white', header: 'bg-amber-50/90 border-b border-amber-200', badge: 'bg-amber-600 text-white', thead: 'bg-amber-50/60 text-amber-900', statBorder: 'border-amber-200' },
-      { border: 'border-violet-400 border-l-[6px] border-l-violet-600', bg: 'bg-white', header: 'bg-violet-50/90 border-b border-violet-200', badge: 'bg-violet-600 text-white', thead: 'bg-violet-50/60 text-violet-900', statBorder: 'border-violet-200' },
-      { border: 'border-sky-400 border-l-[6px] border-l-sky-600', bg: 'bg-white', header: 'bg-sky-50/90 border-b border-sky-200', badge: 'bg-sky-600 text-white', thead: 'bg-sky-50/60 text-sky-900', statBorder: 'border-sky-200' },
-      { border: 'border-teal-400 border-l-[6px] border-l-teal-600', bg: 'bg-white', header: 'bg-teal-50/90 border-b border-teal-200', badge: 'bg-teal-600 text-white', thead: 'bg-teal-50/60 text-teal-900', statBorder: 'border-teal-200' }
+      { wrap: 'border-indigo-400 border-l-[8px] border-l-indigo-600 bg-white', head: 'bg-indigo-50/90 border-b border-indigo-200', badge: 'bg-indigo-600 text-white', thead: 'bg-indigo-50/60 text-indigo-950', statBorder: 'border-indigo-200/80 bg-indigo-50/30' },
+      { wrap: 'border-emerald-400 border-l-[8px] border-l-emerald-600 bg-white', head: 'bg-emerald-50/90 border-b border-emerald-200', badge: 'bg-emerald-600 text-white', thead: 'bg-emerald-50/60 text-emerald-950', statBorder: 'border-emerald-200/80 bg-emerald-50/30' },
+      { wrap: 'border-amber-400 border-l-[8px] border-l-amber-500 bg-white', head: 'bg-amber-50/90 border-b border-amber-200', badge: 'bg-amber-600 text-white', thead: 'bg-amber-50/60 text-amber-950', statBorder: 'border-amber-200/80 bg-amber-50/30' },
+      { wrap: 'border-violet-400 border-l-[8px] border-l-violet-600 bg-white', head: 'bg-violet-50/90 border-b border-violet-200', badge: 'bg-violet-600 text-white', thead: 'bg-violet-50/60 text-violet-950', statBorder: 'border-violet-200/80 bg-violet-50/30' },
+      { wrap: 'border-sky-400 border-l-[8px] border-l-sky-600 bg-white', head: 'bg-sky-50/90 border-b border-sky-200', badge: 'bg-sky-600 text-white', thead: 'bg-sky-50/60 text-sky-950', statBorder: 'border-sky-200/80 bg-sky-50/30' },
+      { wrap: 'border-teal-400 border-l-[8px] border-l-teal-600 bg-white', head: 'bg-teal-50/90 border-b border-teal-200', badge: 'bg-teal-600 text-white', thead: 'bg-teal-50/60 text-teal-950', statBorder: 'border-teal-200/80 bg-teal-50/30' }
     ];
     const DELETED_QUIZ_THEME = {
-      border: 'border-red-500 border-l-[6px] border-l-red-600',
-      bg: 'bg-red-50',
-      header: 'bg-red-100 border-b border-red-300',
+      wrap: 'border-red-400 border-l-[8px] border-l-red-600 bg-red-50/90',
+      head: 'bg-red-100/95 border-b border-red-300',
       badge: 'bg-red-600 text-white',
       thead: 'bg-red-100/80 text-red-950',
-      statBorder: 'border-red-300 bg-white/90'
+      statBorder: 'border-red-300 bg-white/85'
     };
 
-    function getAccessibleSubmissions() {
-      return getSubmissions().filter(canManageSubmission);
+    function formatStatNum(n, digits = 2) {
+      if (!Number.isFinite(n)) return '-';
+      return n.toFixed(digits);
     }
 
-    function getGroupedSubmissionsSorted() {
-      const quizzesMap = new Map(getQuizzes().map((q) => [q.id, q]));
-      const subs = getAccessibleSubmissions();
-      const search = ($('results-search')?.value || '').trim().toLowerCase();
-      const filterQuizId = $('results-filter-quiz')?.value || 'all';
+    function formatSignedZ(z) {
+      if (!Number.isFinite(z)) return '-';
+      const fixed = z.toFixed(2);
+      if (Math.abs(z) < 0.005) return '0.00';
+      return z > 0 ? `+${fixed}` : fixed;
+    }
 
-      const groups = new Map();
-      subs.forEach((s) => {
-        if (filterQuizId !== 'all' && s.quizId !== filterQuizId) return;
-        const hay = `${s.student?.id || ''} ${s.student?.fullName || ''} ${s.quizCode || ''} ${s.quizTitle || ''}`.toLowerCase();
-        if (search && !hay.includes(search)) return;
-        if (!groups.has(s.quizId)) {
-          const liveQuiz = quizzesMap.get(s.quizId) || null;
-          groups.set(s.quizId, {
-            quizId: s.quizId,
-            liveQuiz,
-            isDeleted: !liveQuiz,
-            code: liveQuiz?.code || s.quizCode || '-',
-            title: liveQuiz?.title || s.quizTitle || 'ชุดแบบทดสอบ',
-            ownerName: liveQuiz?.ownerName || s.ownerName || '-',
-            ownerCode: liveQuiz?.ownerCode || s.ownerCode || '-',
-            qCount: liveQuiz?.questions?.length || s.totalQuestions || 0,
-            maxAttempts: liveQuiz?.maxAttempts || s.maxAttemptsSnapshot || 1,
-            latestAt: 0,
-            items: []
-          });
+    // คำนวณควอร์ไทล์ / เปอร์เซ็นไทล์แบบ Linear Interpolation จากอาร์เรย์คะแนนเรียงน้อยไปมาก
+    function computeSortedPercentile(sortedScores, p) {
+      const n = sortedScores.length;
+      if (!n) return 0;
+      if (n === 1) return sortedScores[0];
+      const rank = (p / 100) * (n - 1);
+      const lo = Math.floor(rank);
+      const hi = Math.ceil(rank);
+      if (lo === hi) return sortedScores[lo];
+      return sortedScores[lo] + (rank - lo) * (sortedScores[hi] - sortedScores[lo]);
+    }
+
+    // คำนวณค่าสถิติพื้นฐานครบชุดจากข้อมูลผลสอบล่าสุดทั้งหมดของชุดแบบทดสอบนั้น
+    function computeQuizStatistics(allQuizSubmissions) {
+      const n = allQuizSubmissions.length;
+      const bySubId = {};
+      if (!n) {
+        return {
+          count: 0, uniqueStudents: 0, totalPossible: 0,
+          max: 0, min: 0, mean: 0, meanPct: 0,
+          sdPop: 0, sdSample: 0, p25: 0, p50: 0, p75: 0,
+          forcedCount: 0, bySubId
+        };
+      }
+
+      const scores = allQuizSubmissions.map((s) => Number(s.earned || 0));
+      const sorted = scores.slice().sort((a, b) => a - b);
+      const totalPossible = Math.max(...allQuizSubmissions.map((s) => Number(s.total || 0)), 0);
+      const sum = scores.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const max = sorted[n - 1];
+      const min = sorted[0];
+      const sumSqDiff = scores.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+      const sdPop = Math.sqrt(sumSqDiff / n);
+      const sdSample = n > 1 ? Math.sqrt(sumSqDiff / (n - 1)) : 0;
+      const p25 = computeSortedPercentile(sorted, 25);
+      const p50 = computeSortedPercentile(sorted, 50);
+      const p75 = computeSortedPercentile(sorted, 75);
+      const meanPct = totalPossible > 0
+        ? (mean / totalPossible) * 100
+        : (allQuizSubmissions.reduce((a, s) => a + Number(s.pct || 0), 0) / n);
+      const uniqueStudents = new Set(allQuizSubmissions.map((s) => String(s.student?.id || '').trim().toLowerCase())).size;
+      const forcedCount = allQuizSubmissions.filter((s) => s.forced).length;
+
+      // คำนวณ Z-score และ Percentile Rank (PR) ของนักเรียนแต่ละรายการจากข้อมูลล่าสุดทั้งหมดของชุดนี้
+      allQuizSubmissions.forEach((s) => {
+        const x = Number(s.earned || 0);
+        const zScore = sdPop > 0 ? (x - mean) / sdPop : 0;
+        let below = 0;
+        let equal = 0;
+        for (let i = 0; i < n; i++) {
+          if (scores[i] < x) below++;
+          else if (scores[i] === x) equal++;
         }
-        const g = groups.get(s.quizId);
-        g.items.push(s);
-        if ((s.submittedAt || 0) > g.latestAt) g.latestAt = s.submittedAt || 0;
+        const percentileRank = ((below + 0.5 * equal) / n) * 100;
+        bySubId[s.id] = { zScore, percentileRank };
       });
 
-      // เรียงแถวและกลุ่มตามผลล่าสุดก่อน
-      const arr = Array.from(groups.values()).sort((a, b) => b.latestAt - a.latestAt);
-      arr.forEach((g) => g.items.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0)));
-      return arr;
+      return {
+        count: n, uniqueStudents, totalPossible,
+        max, min, mean, meanPct,
+        sdPop, sdSample, p25, p50, p75,
+        forcedCount, bySubId
+      };
+    }
+
+    function computeAttemptIndexMap(allQuizSubmissions) {
+      const byStudent = {};
+      allQuizSubmissions.forEach((s) => {
+        const key = String(s.student?.id || '').trim().toLowerCase();
+        if (!byStudent[key]) byStudent[key] = [];
+        byStudent[key].push(s);
+      });
+      const map = {};
+      Object.values(byStudent).forEach((arr) => {
+        arr.sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
+        arr.forEach((s, idx) => {
+          map[s.id] = { attemptNo: idx + 1, totalByStudent: arr.length };
+        });
+      });
+      return map;
+    }
+
+    function getAccessibleSubmissions() {
+      return getSubmissions().filter((s) => canManageSubmission(s));
+    }
+
+    function resolveQuizReportMeta(quizId, quizSubmissions) {
+      const liveQuiz = getQuizzes().find((q) => q.id === quizId);
+      const latest = quizSubmissions[0] || {};
+      if (liveQuiz) {
+        return {
+          quizId,
+          code: liveQuiz.code,
+          title: liveQuiz.title,
+          ownerName: liveQuiz.ownerName || 'ผู้สอน',
+          ownerCode: liveQuiz.ownerCode || '-',
+          questionCount: (liveQuiz.questions || []).length,
+          maxAttempts: liveQuiz.maxAttempts || 1,
+          isOpen: liveQuiz.isOpen !== false,
+          isDeleted: false
+        };
+      }
+      return {
+        quizId,
+        code: latest.quizCode || 'DELETED',
+        title: latest.quizTitle || 'ชุดแบบทดสอบที่ถูกลบ',
+        ownerName: latest.ownerName || 'ผู้สอน',
+        ownerCode: latest.ownerCode || '-',
+        questionCount: latest.totalQuestions || 0,
+        maxAttempts: latest.maxAttemptsSnapshot || 1,
+        isOpen: false,
+        isDeleted: true
+      };
+    }
+
+    function groupSubmissionsByQuizLatest(subs) {
+      const map = new Map();
+      subs.forEach((s) => {
+        if (!map.has(s.quizId)) map.set(s.quizId, []);
+        map.get(s.quizId).push(s);
+      });
+      const groups = [];
+      map.forEach((items, quizId) => {
+        // เรียงรายการส่งล่าสุดไว้บนสุดเสมอ
+        items.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+        const latestTs = items[0]?.submittedAt || 0;
+        groups.push({
+          quizId,
+          latestTs,
+          allItems: items,
+          meta: resolveQuizReportMeta(quizId, items),
+          stats: computeQuizStatistics(items),
+          attemptMap: computeAttemptIndexMap(items)
+        });
+      });
+      // เรียงการ์ดชุดแบบทดสอบตามผลล่าสุดที่ส่งเข้ามาใหม่ไว้บนสุด
+      groups.sort((a, b) => b.latestTs - a.latestTs);
+      return groups;
+    }
+
+    function refreshTeacherResults() {
+      populateResultsFilter();
+      renderResultsTable();
     }
 
     function populateResultsFilter() {
       const sel = $('results-filter-quiz');
       if (!sel) return;
       const cur = sel.value || 'all';
-      const subs = getAccessibleSubmissions();
-      const quizzesMap = new Map(getQuizzes().map((q) => [q.id, q]));
-      const metaMap = new Map();
-      subs.forEach((s) => {
-        const live = quizzesMap.get(s.quizId);
-        const prev = metaMap.get(s.quizId);
-        const latestAt = Math.max(prev?.latestAt || 0, s.submittedAt || 0);
-        metaMap.set(s.quizId, {
-          quizId: s.quizId,
-          code: live?.code || s.quizCode,
-          title: live?.title || s.quizTitle,
-          isDeleted: !live,
-          latestAt
-        });
+      const groups = groupSubmissionsByQuizLatest(getAccessibleSubmissions());
+      const opts = [`<option value="all">แสดงทุกชุดแบบทดสอบ (${groups.length} ชุด)</option>`];
+      groups.forEach((g) => {
+        const delTag = g.meta.isDeleted ? ' [ถูกลบแล้ว]' : '';
+        opts.push(`<option value="${escapeHtml(g.quizId)}">${escapeHtml(g.meta.code)} — ${escapeHtml(g.meta.title)}${delTag} (${g.allItems.length} ครั้ง)</option>`);
       });
-      const list = Array.from(metaMap.values()).sort((a, b) => b.latestAt - a.latestAt);
-      sel.innerHTML = `<option value="all">แสดงทุกชุดแบบทดสอบ (${list.length} ชุด)</option>` +
-        list.map((m) => `<option value="${escapeHtml(m.quizId)}">${escapeHtml(m.code)} — ${escapeHtml(m.title)}${m.isDeleted ? ' [ถูกลบแล้ว]' : ''}</option>`).join('');
-      if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+      sel.innerHTML = opts.join('');
+      if (cur === 'all' || groups.some((g) => g.quizId === cur)) sel.value = cur;
+      else sel.value = 'all';
     }
 
     function renderResultsTable() {
-      const groups = getGroupedSubmissionsSorted();
       const container = $('results-grouped-container');
-      const filterVal = $('results-filter-quiz')?.value || 'all';
+      if (!container) return;
+      const filterQuiz = $('results-filter-quiz')?.value || 'all';
+      const search = ($('results-search')?.value || '').trim().toLowerCase();
+
       const topBtn = $('btn-reset-results-top');
       if (topBtn) {
-        topBtn.textContent = filterVal === 'all'
-          ? (isAdminUser() ? '🗑️ ลบผลทุกชุด' : '🗑️ ลบผลทุกชุดของฉัน')
-          : '🗑️ ลบผลชุดที่เลือก';
+        topBtn.textContent = filterQuiz === 'all' ? '🗑️ ลบผล (ทุกชุดที่เห็น)' : '🗑️ ลบผล (ชุดที่เลือก)';
       }
 
-      if (!groups.length) {
-        container.innerHTML = '<div class="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-500">ยังไม่มีข้อมูลผลสอบที่ตรงกับเงื่อนไข</div>';
+      const groups = groupSubmissionsByQuizLatest(getAccessibleSubmissions());
+      const filteredGroups = groups
+        .filter((g) => filterQuiz === 'all' || g.quizId === filterQuiz)
+        .map((g) => {
+          const rows = search
+            ? g.allItems.filter((s) => {
+                const hay = `${s.student?.id || ''} ${s.student?.fullName || ''} ${g.meta.code} ${g.meta.title}`.toLowerCase();
+                return hay.includes(search);
+              })
+            : g.allItems;
+          return { ...g, displayItems: rows };
+        })
+        .filter((g) => g.displayItems.length > 0);
+
+      if (!filteredGroups.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center space-y-2">
+            <div class="text-4xl">📊</div>
+            <div class="text-base font-bold text-slate-700">ยังไม่มีข้อมูลผลสอบที่ตรงกับเงื่อนไข</div>
+            <div class="text-xs text-slate-500">เมื่อนักเรียนส่งแบบทดสอบเข้ามา รายงานและค่าสถิติพื้นฐานจะอัปเดตให้ทันที</div>
+          </div>`;
         return;
       }
 
-      let activeColorIdx = 0;
-      const allSubs = getSubmissions();
+      let colorIdx = 0;
+      container.innerHTML = filteredGroups.map((g) => {
+        const theme = g.meta.isDeleted
+          ? DELETED_QUIZ_THEME
+          : REPORT_CARD_THEMES[colorIdx++ % REPORT_CARD_THEMES.length];
+        const st = g.stats;
+        const canDel = isAdminUser() || g.allItems.every((s) => canManageSubmission(s));
 
-      container.innerHTML = groups.map((g) => {
-        const theme = g.isDeleted ? DELETED_QUIZ_THEME : REPORT_CARD_THEMES[activeColorIdx++ % REPORT_CARD_THEMES.length];
-        const uniqueStudents = new Set(g.items.map((x) => String(x.student?.id || '').toLowerCase())).size;
-        const avgPct = Math.round(g.items.reduce((a, b) => a + (b.pct || 0), 0) / g.items.length);
-        const scores = g.items.map((x) => x.earned || 0);
-        const maxS = Math.max(...scores);
-        const minS = Math.min(...scores);
-        const forcedCount = g.items.filter((x) => x.forced).length;
+        const rowsHtml = g.displayItems.map((s) => {
+          const att = g.attemptMap[s.id] || { attemptNo: 1, totalByStudent: 1 };
+          const ind = st.bySubId[s.id] || { zScore: 0, percentileRank: 50 };
+          const zCls = ind.zScore >= 0.5
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : (ind.zScore <= -0.5 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+          const prCls = ind.percentileRank >= 75
+            ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+            : (ind.percentileRank < 25 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+          const riskCls = (s.violations > 0 || s.forced) ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold';
 
-        // คำนวณลำดับครั้งที่ทำของนักเรียนแต่ละคนในชุดนี้
-        const attemptOrderMap = new Map();
-        const quizSubsAsc = allSubs.filter((s) => s.quizId === g.quizId).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
-        const stuCountMap = new Map();
-        quizSubsAsc.forEach((s) => {
-          const key = String(s.student?.id || '').toLowerCase();
-          const n = (stuCountMap.get(key) || 0) + 1;
-          stuCountMap.set(key, n);
-          attemptOrderMap.set(s.id, n);
-        });
-
-        const statusBadge = g.isDeleted
-          ? '<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">ชุดแบบทดสอบถูกลบแล้ว</span>'
-          : (g.liveQuiz?.isOpen !== false
-            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">เปิดสอบ</span>'
-            : '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">ปิดสอบ</span>');
+          return `
+            <tr class="border-t border-slate-200/70 hover:bg-slate-50/80 transition-colors">
+              <td class="p-3 whitespace-nowrap text-xs">
+                <span class="font-bold text-indigo-700">ครั้งที่ ${att.attemptNo}</span>
+                <span class="text-slate-400"> (รวม ${att.totalByStudent}/${g.meta.maxAttempts})</span>
+              </td>
+              <td class="p-3 whitespace-nowrap text-xs text-slate-600 tabular-nums">${formatThaiDateTime(s.submittedAt)}</td>
+              <td class="p-3 whitespace-nowrap text-xs font-bold text-slate-900">${escapeHtml(s.student?.id || '-')}</td>
+              <td class="p-3 text-xs font-semibold text-slate-800 min-w-[130px]">${escapeHtml(s.student?.fullName || '-')}</td>
+              <td class="p-3 whitespace-nowrap text-xs font-extrabold text-emerald-700">${s.earned}/${s.total} <span class="text-slate-500 font-semibold">(${s.pct}%)</span></td>
+              <td class="p-3 whitespace-nowrap text-xs">
+                <span class="inline-block px-2 py-0.5 rounded-lg border font-bold tabular-nums ${zCls}">${formatSignedZ(ind.zScore)}</span>
+              </td>
+              <td class="p-3 whitespace-nowrap text-xs">
+                <span class="inline-block px-2 py-0.5 rounded-lg border font-bold tabular-nums ${prCls}">P${formatStatNum(ind.percentileRank, 1)}</span>
+              </td>
+              <td class="p-3 whitespace-nowrap text-xs text-slate-600">ถูก ${s.correctCount}/${s.totalQuestions} ข้อ</td>
+              <td class="p-3 whitespace-nowrap text-xs text-slate-600 tabular-nums">${formatDuration(s.elapsedSec)}</td>
+              <td class="p-3 whitespace-nowrap text-xs ${riskCls}">${s.violations || 0} ครั้ง / ${s.riskScore || 0}</td>
+              <td class="p-3 whitespace-nowrap text-xs">
+                <span class="px-2 py-0.5 rounded-full font-bold ${s.forced ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${s.forced ? 'บังคับส่ง' : 'ปกติ'}</span>
+              </td>
+              <td class="p-3 whitespace-nowrap text-xs">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openDetailModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">ดูรายละเอียด</button>
+                  ${canDel ? `
+                    <button type="button" onclick="deleteStudentQuizSubmissions('${g.quizId}', '${escapeHtml(s.student?.id || '')}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold" title="ลบผลทั้งหมดของนักเรียนคนนี้ในชุดนี้">ลบผลคนนี้</button>
+                    <button type="button" onclick="deleteSingleSubmission('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold" title="ลบผลเฉพาะครั้งนี้">ลบครั้งนี้</button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
 
         return `
-          <div class="rounded-3xl border-2 ${theme.border} ${theme.bg} shadow-md overflow-hidden">
-            <div class="p-5 ${theme.header} flex items-start justify-between gap-3 flex-wrap">
+          <div class="rounded-3xl border-2 ${theme.wrap} shadow-md overflow-hidden">
+            <!-- หัวการ์ดชุดแบบทดสอบ -->
+            <div class="p-5 ${theme.head} flex items-start justify-between gap-3 flex-wrap">
               <div class="space-y-1.5">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-3 py-0.5 rounded-xl text-xs font-extrabold ${theme.badge}">${escapeHtml(g.code)}</span>
-                  <h4 class="text-lg font-extrabold text-slate-900">${escapeHtml(g.title)}</h4>
-                  ${statusBadge}
+                  <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${theme.badge}">${escapeHtml(g.meta.code)}</span>
+                  <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(g.meta.title)}</h4>
+                  ${g.meta.isDeleted
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">ชุดแบบทดสอบถูกลบแล้ว</span>'
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${g.meta.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${g.meta.isOpen ? 'เปิดสอบ' : 'ปิดสอบ'}</span>`
+                  }
                 </div>
                 <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1 font-medium">
-                  <span>👨‍🏫 ผู้สอน: ${escapeHtml(g.ownerName)} (${escapeHtml(g.ownerCode)})</span>
-                  <span>📝 ${g.qCount} ข้อ</span>
-                  <span>🔁 สิทธิ์สอบ: ${g.maxAttempts} ครั้ง/คน</span>
-                  <span>🕒 ล่าสุด: ${formatThaiDateTime(g.latestAt)}</span>
+                  <span>👨‍🏫 ผู้สอน: ${escapeHtml(g.meta.ownerName)} (${escapeHtml(g.meta.ownerCode)})</span>
+                  <span>📝 จำนวนข้อ: ${g.meta.questionCount} ข้อ (เต็ม ${st.totalPossible} คะแนน)</span>
+                  <span>🔄 สิทธิ์สูงสุด: ${g.meta.maxAttempts} ครั้ง/คน</span>
+                  <span>🕒 ส่งล่าสุด: ${formatThaiDateTime(g.latestTs)}</span>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="resetQuizSubmissions('${g.quizId}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">🗑️ ลบผลทั้งชุด</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${canDel ? `<button type="button" onclick="deleteQuizSubmissions('${g.quizId}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">🗑️ ลบผลทั้งชุด</button>` : ''}
                 <button type="button" onclick="exportResultsCsv('${g.quizId}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">⬇ CSV ชุดนี้</button>
                 <button type="button" onclick="exportQuizReportExcel('${g.quizId}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-bold">⬇ Excel ชุดนี้</button>
               </div>
             </div>
 
-            <div class="p-5 space-y-4">
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-                <div class="rounded-2xl border ${theme.statBorder} bg-white p-3"><div class="text-[11px] text-slate-500">จำนวนครั้งที่ส่ง</div><div class="text-base font-extrabold text-indigo-700 mt-0.5">${g.items.length} ครั้ง</div></div>
-                <div class="rounded-2xl border ${theme.statBorder} bg-white p-3"><div class="text-[11px] text-slate-500">นักเรียนเข้าสอบ</div><div class="text-base font-extrabold text-slate-800 mt-0.5">${uniqueStudents} คน</div></div>
-                <div class="rounded-2xl border ${theme.statBorder} bg-white p-3"><div class="text-[11px] text-slate-500">คะแนนเฉลี่ย</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">${avgPct}%</div></div>
-                <div class="rounded-2xl border ${theme.statBorder} bg-white p-3"><div class="text-[11px] text-slate-500">สูงสุด / ต่ำสุด</div><div class="text-base font-extrabold text-slate-800 mt-0.5">${maxS} / ${minS}</div></div>
-                <div class="rounded-2xl border ${theme.statBorder} bg-white p-3 col-span-2 sm:col-span-1"><div class="text-[11px] text-slate-500">ถูกบังคับส่ง</div><div class="text-base font-extrabold ${forcedCount ? 'text-rose-600' : 'text-slate-800'} mt-0.5">${forcedCount} ครั้ง</div></div>
+            <!-- แผงค่าสถิติพื้นฐานของชุดแบบทดสอบ (คำนวณจากข้อมูลล่าสุดทั้งหมดของชุดนี้) -->
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">จำนวนส่ง / ผู้เข้าสอบ</div>
+                  <div class="text-base font-extrabold text-indigo-700 mt-0.5">${st.count} ครั้ง / ${st.uniqueStudents} คน</div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">ค่าสูงสุด (Max)</div>
+                  <div class="text-base font-extrabold text-emerald-700 mt-0.5">${formatStatNum(st.max, st.max % 1 === 0 ? 0 : 2)} <span class="text-xs font-semibold text-slate-500">/ ${st.totalPossible}</span></div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">ค่าต่ำสุด (Min)</div>
+                  <div class="text-base font-extrabold text-rose-600 mt-0.5">${formatStatNum(st.min, st.min % 1 === 0 ? 0 : 2)} <span class="text-xs font-semibold text-slate-500">/ ${st.totalPossible}</span></div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">ค่าเฉลี่ย (Mean / x̄)</div>
+                  <div class="text-base font-extrabold text-slate-900 mt-0.5">${formatStatNum(st.mean, 2)} <span class="text-xs font-semibold text-emerald-700">(${formatStatNum(st.meanPct, 1)}%)</span></div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3" title="ส่วนเบี่ยงเบียนมาตรฐานประชากร σ = ${formatStatNum(st.sdPop, 4)} | ตัวอย่าง S = ${formatStatNum(st.sdSample, 4)}">
+                  <div class="text-[11px] font-semibold text-slate-500">ส่วนเบี่ยงเบน (SD)</div>
+                  <div class="text-base font-extrabold text-violet-700 mt-0.5">${formatStatNum(st.sdPop, 2)}</div>
+                  <div class="text-[10px] text-slate-400">S = ${formatStatNum(st.sdSample, 2)}</div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">เปอร์เซ็นไทล์ (P25 / P50 / P75)</div>
+                  <div class="text-xs sm:text-sm font-extrabold text-sky-700 mt-1 tabular-nums">${formatStatNum(st.p25, 1)} / ${formatStatNum(st.p50, 1)} / ${formatStatNum(st.p75, 1)}</div>
+                </div>
+                <div class="rounded-2xl border ${theme.statBorder} p-3">
+                  <div class="text-[11px] font-semibold text-slate-500">ถูกบังคับส่ง</div>
+                  <div class="text-base font-extrabold ${st.forcedCount > 0 ? 'text-rose-600' : 'text-slate-700'} mt-0.5">${st.forcedCount} ครั้ง</div>
+                </div>
               </div>
 
-              <div class="overflow-x-auto custom-scroll rounded-2xl border border-slate-200 bg-white">
-                <table class="w-full text-xs text-left whitespace-nowrap">
-                  <thead class="${theme.thead} border-b border-slate-200">
+              ${search ? `<div class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 font-medium">ℹ️ กำลังกรองการแสดงผลด้วยคำค้น "${escapeHtml(search)}" — ค่าสถิติ Z-score และเปอร์เซ็นไทล์ของนักเรียนยังคงคำนวณเทียบกับข้อมูลล่าสุดทั้งหมด (${st.count} รายการ) ของชุดนี้</div>` : ''}
+
+              <!-- ตารางผลสอบรายบุคคลพร้อม Z-score และ เปอร์เซ็นไทล์ -->
+              <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                <table class="w-full text-left border-collapse">
+                  <thead class="${theme.thead} text-[11px] font-bold">
                     <tr>
-                      <th class="p-3">ครั้งที่</th>
-                      <th class="p-3">เวลาส่ง</th>
-                      <th class="p-3">รหัสนักเรียน</th>
-                      <th class="p-3">ชื่อ-นามสกุล</th>
-                      <th class="p-3">คะแนน</th>
-                      <th class="p-3">เวลาใช้</th>
-                      <th class="p-3">อุปกรณ์</th>
-                      <th class="p-3">เตือน / เสี่ยง</th>
-                      <th class="p-3">สถานะ</th>
-                      <th class="p-3 text-right">จัดการ</th>
+                      <th class="p-3 whitespace-nowrap">ครั้งที่ทำ</th>
+                      <th class="p-3 whitespace-nowrap">เวลาส่ง (ล่าสุดบนสุด)</th>
+                      <th class="p-3 whitespace-nowrap">รหัสนักเรียน</th>
+                      <th class="p-3 whitespace-nowrap">ชื่อ-นามสกุล</th>
+                      <th class="p-3 whitespace-nowrap">คะแนน</th>
+                      <th class="p-3 whitespace-nowrap" title="Z = (คะแนน - ค่าเฉลี่ย) / SD">ค่ามาตรฐาน (Z)</th>
+                      <th class="p-3 whitespace-nowrap" title="Percentile Rank เทียบกับข้อมูลล่าสุดทั้งหมดในชุดนี้">เปอร์เซ็นไทล์ (PR)</th>
+                      <th class="p-3 whitespace-nowrap">ผลตรวจ</th>
+                      <th class="p-3 whitespace-nowrap">เวลาใช้</th>
+                      <th class="p-3 whitespace-nowrap">เตือน/เสี่ยง</th>
+                      <th class="p-3 whitespace-nowrap">สถานะ</th>
+                      <th class="p-3 whitespace-nowrap">จัดการ</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${g.items.map((s) => {
-                      const attNo = attemptOrderMap.get(s.id) || 1;
-                      const stuTotal = stuCountMap.get(String(s.student?.id || '').toLowerCase()) || 1;
-                      return `
-                        <tr class="hover:bg-slate-50">
-                          <td class="p-3 font-bold text-indigo-700">ครั้งที่ ${attNo} <span class="text-slate-400 font-normal">(${stuTotal}/${g.maxAttempts})</span></td>
-                          <td class="p-3 text-slate-600">${formatThaiDateTime(s.submittedAt)}</td>
-                          <td class="p-3 font-bold text-slate-900">${escapeHtml(s.student?.id || '-')}</td>
-                          <td class="p-3 text-slate-800">${escapeHtml(s.student?.fullName || '-')}</td>
-                          <td class="p-3 font-extrabold text-emerald-700">${s.earned}/${s.total} (${s.pct}%)</td>
-                          <td class="p-3 tabular-nums text-slate-600">${formatDuration(s.elapsedSec)}</td>
-                          <td class="p-3 text-slate-600">${escapeHtml(s.device || '-')}</td>
-                          <td class="p-3 font-bold ${s.violations > 0 ? 'text-rose-600' : 'text-emerald-700'}">${s.violations} ครั้ง / ${s.riskScore}</td>
-                          <td class="p-3">${s.forced ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">บังคับส่ง</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">ปกติ</span>'}</td>
-                          <td class="p-3 text-right">
-                            <div class="inline-flex gap-1.5">
-                              <button type="button" onclick="openSubmissionDetail('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">ดูคำตอบ</button>
-                              <button type="button" onclick="resetStudentQuizSubmissions('${g.quizId}', '${escapeHtml(s.student?.id || '')}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold">ลบผลคนนี้</button>
-                              <button type="button" onclick="deleteSingleSubmission('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">ลบครั้งนี้</button>
-                            </div>
-                          </td>
-                        </tr>`;
-                    }).join('')}
-                  </tbody>
+                  <tbody>${rowsHtml}</tbody>
                 </table>
               </div>
             </div>
@@ -3967,187 +4390,302 @@
       }).join('');
     }
 
+    function openDetailModal(subId) {
+      const subs = getAccessibleSubmissions();
+      const s = subs.find((item) => item.id === subId);
+      if (!s) return;
+      const quizSubs = subs.filter((item) => item.quizId === s.quizId);
+      const stats = computeQuizStatistics(quizSubs);
+      const ind = stats.bySubId[s.id] || { zScore: 0, percentileRank: 50 };
+
+      $('detail-title').textContent = `รายละเอียดผลสอบ: ${s.student?.fullName || '-'} (${s.student?.id || '-'})`;
+      $('detail-subtitle').textContent = `${s.quizCode} — ${s.quizTitle} • ส่งเมื่อ ${formatThaiDateTime(s.submittedAt)}`;
+
+      const answersHtml = (s.details || []).map((d) => `
+        <tr class="border-t border-slate-100">
+          <td class="p-2.5 font-bold text-slate-700">${d.qIndex}</td>
+          <td class="p-2.5 text-slate-800">${renderMathHtml(d.qText)}</td>
+          <td class="p-2.5 font-semibold ${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${renderMathHtml(d.studentAnswer)}</td>
+          <td class="p-2.5 text-slate-600">${renderMathHtml(d.expectedAnswer)}</td>
+          <td class="p-2.5 font-bold text-right">${d.earned}/${d.score}</td>
+        </tr>
+      `).join('');
+
+      const logsHtml = (s.logs || []).length
+        ? `<ul class="space-y-1.5 text-xs">${s.logs.map((l) => `<li class="p-2 rounded-xl ${l.severity === 'critical' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}"><span class="font-bold">[${formatThaiDateTime(l.time)}]</span> ${escapeHtml(l.reason)}</li>`).join('')}</ul>`
+        : '<div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">ไม่พบเหตุการณ์ผิดปกติระหว่างทำแบบทดสอบ</div>';
+
+      const aiHtml = s.aiReport
+        ? `<div class="text-xs rounded-xl p-3 border ${s.aiReport.blocked ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+            <div class="font-bold mb-1">ผลสแกน AI Agent ก่อนเริ่มสอบ: ${s.aiReport.blocked ? 'พบความเสี่ยงสูง' : 'ปกติ'}</div>
+            ${(s.aiReport.hardFlags || []).length ? `<div>• Hard Flags: ${escapeHtml(s.aiReport.hardFlags.join(', '))}</div>` : ''}
+            ${(s.aiReport.softFlags || []).length ? `<div>• ข้อสังเกต: ${escapeHtml(s.aiReport.softFlags.join(', '))}</div>` : ''}
+            ${!(s.aiReport.hardFlags || []).length && !(s.aiReport.softFlags || []).length ? '<div>ไม่พบร่องรอย WebDriver / Automation</div>' : ''}
+          </div>`
+        : '';
+
+      $('detail-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+            <div class="text-xs text-emerald-700 font-semibold">คะแนนที่ได้</div>
+            <div class="text-lg font-extrabold text-emerald-800">${s.earned}/${s.total} (${s.pct}%)</div>
+          </div>
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3">
+            <div class="text-xs text-indigo-700 font-semibold">ค่ามาตรฐาน (Z-score)</div>
+            <div class="text-lg font-extrabold text-indigo-800">${formatSignedZ(ind.zScore)}</div>
+            <div class="text-[10px] text-slate-500">x̄=${formatStatNum(stats.mean, 2)}, SD=${formatStatNum(stats.sdPop, 2)}</div>
+          </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3">
+            <div class="text-xs text-sky-700 font-semibold">เปอร์เซ็นไทล์ (PR)</div>
+            <div class="text-lg font-extrabold text-sky-800">P${formatStatNum(ind.percentileRank, 1)}</div>
+            <div class="text-[10px] text-slate-500">เทียบกับ ${stats.count} รายการล่าสุด</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3">
+            <div class="text-xs text-amber-800 font-semibold">เตือน / ความเสี่ยง</div>
+            <div class="text-lg font-extrabold text-amber-900">${s.violations || 0} ครั้ง / ${s.riskScore || 0}</div>
+            <div class="text-[10px] text-slate-500">${s.device || 'Desktop'} • ${formatDuration(s.elapsedSec)}</div>
+          </div>
+        </div>
+        ${s.forced && s.forcedReason ? `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">🚨 สาเหตุการบังคับส่ง: ${escapeHtml(s.forcedReason)}</div>` : ''}
+        ${aiHtml}
+        <div>
+          <h4 class="text-sm font-bold text-slate-800 mb-2">📝 คำตอบรายข้อ</h4>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr><th class="p-2.5">ข้อ</th><th class="p-2.5">โจทย์</th><th class="p-2.5">คำตอบนักเรียน</th><th class="p-2.5">เฉลย</th><th class="p-2.5 text-right">คะแนน</th></tr>
+              </thead>
+              <tbody>${answersHtml}</tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-800 mb-2">🛡️ บันทึกพฤติกรรมความปลอดภัย</h4>
+          ${logsHtml}
+        </div>
+      `;
+      setElVisible($('detail-modal'), true);
+    }
+
+    function closeDetailModal() {
+      setElVisible($('detail-modal'), false);
+    }
+
+    // ฟังก์ชันลบผลสอบและคืนสิทธิ์การทำแบบทดสอบ (แยกสิทธิ์ Admin / ครู)
     async function resetFilteredOrAllSubmissions() {
-      const filterVal = $('results-filter-quiz')?.value || 'all';
-      if (filterVal !== 'all') return resetQuizSubmissions(filterVal);
+      const filterQuiz = $('results-filter-quiz')?.value || 'all';
+      if (filterQuiz !== 'all') return deleteQuizSubmissions(filterQuiz);
       const accessible = getAccessibleSubmissions();
-      if (!accessible.length) return showToast('ไม่มีผลสอบให้ลบ', 'info');
+      if (!accessible.length) return showToast('ไม่มีผลสอบให้ลบ', 'warn');
       const ok = await showConfirmDialog(
         'ยืนยันการลบผลสอบทั้งหมด',
         isAdminUser()
-          ? `ต้องการลบผลสอบทั้งหมดในระบบจำนวน ${accessible.length} รายการ และคืนสิทธิ์การสอบทั้งหมดใช่หรือไม่?`
-          : `ต้องการลบผลสอบทุกชุดของคุณจำนวน ${accessible.length} รายการ และคืนสิทธิ์การสอบใช่หรือไม่?`,
-        'ลบผลทั้งหมด'
+          ? `ต้องการลบผลสอบทั้งหมด ${accessible.length} รายการในทุกชุดแบบทดสอบ (และคืนสิทธิ์การเข้าสอบทั้งหมด) ใช่หรือไม่?`
+          : `ต้องการลบผลสอบทั้งหมด ${accessible.length} รายการในชุดแบบทดสอบของคุณใช่หรือไม่?`
       );
       if (!ok) return;
-      const keep = getSubmissions().filter((s) => !canManageSubmission(s));
-      saveSubmissions(keep);
-      populateResultsFilter();
-      renderResultsTable();
+      const accessibleIds = new Set(accessible.map((s) => s.id));
+      saveSubmissions(getSubmissions().filter((s) => !accessibleIds.has(s.id)));
+      refreshTeacherResults();
       renderQuizzesList();
       showToast('ลบผลสอบเรียบร้อยแล้ว', 'success');
     }
 
-    async function resetQuizSubmissions(quizId) {
-      const targetSubs = getSubmissions().filter((s) => s.quizId === quizId);
-      if (!targetSubs.length) return showToast('ยังไม่มีผลสอบในชุดนี้', 'info');
-      if (!targetSubs.every(canManageSubmission)) return showToast('คุณไม่มีสิทธิ์ลบผลของชุดแบบทดสอบนี้', 'error');
-      const ok = await showConfirmDialog('ยืนยันการลบผลทั้งชุด', `ต้องการลบผลสอบทั้งชุดจำนวน ${targetSubs.length} รายการ และคืนสิทธิ์การสอบให้นักเรียนทุกคนใช่หรือไม่?`, 'ลบผลทั้งชุด');
+    async function deleteQuizSubmissions(quizId) {
+      const all = getSubmissions();
+      const target = all.filter((s) => s.quizId === quizId && canManageSubmission(s));
+      if (!target.length) return showToast('ไม่มีสิทธิ์หรือไม่มีผลสอบในชุดนี้', 'warn');
+      const ok = await showConfirmDialog(
+        'ยืนยันการลบผลสอบทั้งชุด',
+        `ต้องการลบผลสอบทั้งหมด ${target.length} รายการของชุดนี้ และคืนสิทธิ์จำนวนครั้งเข้าสอบให้นักเรียนทุกคนใช่หรือไม่?`
+      );
       if (!ok) return;
-      saveSubmissions(getSubmissions().filter((s) => s.quizId !== quizId));
-      populateResultsFilter();
-      renderResultsTable();
+      const delIds = new Set(target.map((s) => s.id));
+      saveSubmissions(all.filter((s) => !delIds.has(s.id)));
+      refreshTeacherResults();
       renderQuizzesList();
-      showToast('ลบผลสอบทั้งชุดเรียบร้อยแล้ว', 'success');
+      showToast(`ลบผลสอบทั้งชุดแล้ว (${target.length} รายการ)`, 'success');
     }
 
-    async function resetStudentQuizSubmissions(quizId, stuId) {
-      const targets = getSubmissions().filter((s) => s.quizId === quizId && String(s.student?.id || '') === stuId);
-      if (!targets.length || !targets.every(canManageSubmission)) return showToast('คุณไม่มีสิทธิ์ดำเนินการนี้', 'error');
-      const ok = await showConfirmDialog('ยืนยันการลบผลรายบุคคล', `ต้องการลบผลสอบทั้งหมดของรหัสนักเรียน "${stuId}" ในชุดนี้ (${targets.length} ครั้ง) เพื่อคืนสิทธิ์สอบใช่หรือไม่?`, 'ลบผลคนนี้');
+    async function deleteStudentQuizSubmissions(quizId, studentId) {
+      const all = getSubmissions();
+      const target = all.filter((s) =>
+        s.quizId === quizId &&
+        String(s.student?.id || '').trim().toLowerCase() === String(studentId || '').trim().toLowerCase() &&
+        canManageSubmission(s)
+      );
+      if (!target.length) return showToast('ไม่พบผลสอบของนักเรียนรหัสนี้', 'warn');
+      const ok = await showConfirmDialog(
+        'ยืนยันการลบผลสอบรายบุคคล',
+        `ต้องการลบผลสอบทั้งหมด (${target.length} ครั้ง) ของรหัสนักเรียน "${studentId}" ในชุดนี้ เพื่อคืนสิทธิ์เข้าสอบใหม่ใช่หรือไม่?`
+      );
       if (!ok) return;
-      saveSubmissions(getSubmissions().filter((s) => !(s.quizId === quizId && String(s.student?.id || '') === stuId)));
-      populateResultsFilter();
-      renderResultsTable();
-      showToast(`ลบผลสอบของ ${stuId} เรียบร้อยแล้ว`, 'success');
+      const delIds = new Set(target.map((s) => s.id));
+      saveSubmissions(all.filter((s) => !delIds.has(s.id)));
+      refreshTeacherResults();
+      renderQuizzesList();
+      showToast(`ลบผลสอบของรหัส ${studentId} เรียบร้อยแล้ว`, 'success');
     }
 
     async function deleteSingleSubmission(subId) {
-      const target = getSubmissions().find((s) => s.id === subId);
-      if (!target || !canManageSubmission(target)) return showToast('คุณไม่มีสิทธิ์ลบรายการนี้', 'error');
-      const ok = await showConfirmDialog('ยืนยันการลบผลครั้งนี้', `ต้องการลบผลสอบครั้งนี้ของ ${target.student?.fullName || '-'} เพื่อคืนสิทธิ์ 1 ครั้งใช่หรือไม่?`, 'ลบผลครั้งนี้');
+      const all = getSubmissions();
+      const target = all.find((s) => s.id === subId && canManageSubmission(s));
+      if (!target) return showToast('ไม่มีสิทธิ์ลบผลสอบรายการนี้', 'error');
+      const ok = await showConfirmDialog(
+        'ยืนยันการลบผลสอบเฉพาะครั้งนี้',
+        `ต้องการลบผลสอบของ ${target.student?.fullName || target.student?.id} (ส่งเมื่อ ${formatThaiDateTime(target.submittedAt)}) และคืนสิทธิ์ 1 ครั้งใช่หรือไม่?`
+      );
       if (!ok) return;
-      saveSubmissions(getSubmissions().filter((s) => s.id !== subId));
-      populateResultsFilter();
-      renderResultsTable();
-      showToast('ลบผลสอบครั้งนี้เรียบร้อยแล้ว', 'success');
+      saveSubmissions(all.filter((s) => s.id !== subId));
+      refreshTeacherResults();
+      renderQuizzesList();
+      showToast('ลบผลสอบรายการนี้และคืนสิทธิ์ 1 ครั้งแล้ว', 'success');
     }
 
-    function openSubmissionDetail(subId) {
-      const s = getSubmissions().find((x) => x.id === subId);
-      if (!s || !canManageSubmission(s)) return;
-      $('detail-title').textContent = `${s.student?.fullName || '-'} (รหัส ${s.student?.id || '-'})`;
-      $('detail-subtitle').textContent = `${s.quizCode} • ${s.quizTitle} • ส่งเมื่อ ${formatThaiDateTime(s.submittedAt)}`;
-
-      const aiHtml = s.aiReport
-        ? `<div class="rounded-2xl border ${s.aiReport.blocked ? 'border-rose-300 bg-rose-50' : 'border-emerald-200 bg-emerald-50/70'} p-3.5 text-xs space-y-1">
-            <div class="font-bold">${s.aiReport.blocked ? '🚫 สแกน AI Agent ก่อนสอบ: พบความผิดปกติ' : '🛡️ สแกน AI Agent ก่อนสอบ: ปกติ'}</div>
-            ${(s.aiReport.hardFlags || []).concat(s.aiReport.softFlags || []).map((f) => `<div>• ${escapeHtml(f)}</div>`).join('') || '<div>ไม่พบร่องรอยระบบควบคุมอัตโนมัติ</div>'}
-          </div>`
-        : '';
-
-      const logsHtml = (s.logs || []).length
-        ? `<div class="space-y-1.5">${s.logs.map((l) => `<div class="text-xs px-3 py-2 rounded-xl ${l.severity === 'critical' ? 'bg-rose-50 border border-rose-200 text-rose-800' : 'bg-amber-50 border border-amber-200 text-amber-900'}"><span class="font-bold">${formatThaiDateTime(l.time)}:</span> ${escapeHtml(l.reason)}</div>`).join('')}</div>`
-        : '<div class="text-xs text-emerald-700 font-semibold">ไม่พบประวัติการฝ่าฝืนระเบียบ</div>';
-
-      const answersHtml = `
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr><th class="p-2.5">ข้อ</th><th class="p-2.5">โจทย์</th><th class="p-2.5">คำตอบนักเรียน</th><th class="p-2.5">เฉลย</th><th class="p-2.5 text-right">คะแนน</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${(s.details || []).map((d) => `
-                <tr>
-                  <td class="p-2.5 font-bold">${d.qIndex}</td>
-                  <td class="p-2.5">${renderMathHtml(d.qText)}</td>
-                  <td class="p-2.5 font-semibold ${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${renderMathHtml(d.studentAnswer)}</td>
-                  <td class="p-2.5 text-slate-600">${renderMathHtml(d.expectedAnswer)}</td>
-                  <td class="p-2.5 text-right font-bold">${d.earned}/${d.score}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-
-      $('detail-body').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3"><div class="text-xs text-emerald-700">คะแนน</div><div class="text-lg font-extrabold text-emerald-800">${s.earned}/${s.total} (${s.pct}%)</div></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-xs text-slate-500">เวลาใช้</div><div class="text-lg font-bold">${formatDuration(s.elapsedSec)}</div></div>
-          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3"><div class="text-xs text-amber-800">เตือน / เสี่ยง</div><div class="text-lg font-bold text-amber-900">${s.violations} / ${s.riskScore}</div></div>
-          <div class="rounded-2xl ${s.forced ? 'bg-rose-50 border-rose-200' : 'bg-indigo-50 border-indigo-200'} border p-3"><div class="text-xs">สถานะ</div><div class="text-sm font-bold mt-1">${s.forced ? 'บังคับส่ง' : 'ส่งปกติ'}</div></div>
-        </div>
-        ${s.forcedReason ? `<div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-bold text-rose-800">สาเหตุบังคับส่ง: ${escapeHtml(s.forcedReason)}</div>` : ''}
-        ${aiHtml}
-        <div><h4 class="font-bold text-slate-800 mb-2">บันทึกพฤติกรรมความปลอดภัย</h4>${logsHtml}</div>
-        <div><h4 class="font-bold text-slate-800 mb-2">รายละเอียดคำตอบรายข้อ</h4>${answersHtml}</div>
-      `;
-      setElVisible($('detail-modal'), true);
-    }
-    function closeDetailModal() { setElVisible($('detail-modal'), false); }
-
+    // ส่งออก CSV พร้อมค่าสถิติ Z-score และเปอร์เซ็นไทล์รายบุคคล
     function exportResultsCsv(onlyQuizId = null) {
-      const targetId = onlyQuizId || ($('results-filter-quiz')?.value || 'all');
-      const rows = getAccessibleSubmissions()
-        .filter((s) => targetId === 'all' || s.quizId === targetId)
-        .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-      if (!rows.length) return showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warn');
+      const filterQuiz = onlyQuizId || $('results-filter-quiz')?.value || 'all';
+      const groups = groupSubmissionsByQuizLatest(getAccessibleSubmissions())
+        .filter((g) => filterQuiz === 'all' || g.quizId === filterQuiz);
+      if (!groups.length) return showToast('ไม่มีข้อมูลสำหรับส่งออก CSV', 'warn');
 
-      const header = ['เวลาส่ง', 'รหัสชุดสอบ', 'ชื่อชุดสอบ', 'รหัสนักเรียน', 'ชื่อ-นามสกุล', 'คะแนน', 'เต็ม', 'ร้อยละ', 'เวลาใช้', 'อุปกรณ์', 'เตือน(ครั้ง)', 'คะแนนเสี่ยง', 'สถานะ', 'สาเหตุบังคับส่ง'];
-      const lines = [header.join(',')].concat(rows.map((s) => [
-        formatThaiDateTime(s.submittedAt), s.quizCode, s.quizTitle, s.student?.id, s.student?.fullName,
-        s.earned, s.total, `${s.pct}%`, formatDuration(s.elapsedSec), s.device, s.violations, s.riskScore,
-        s.forced ? 'บังคับส่ง' : 'ปกติ', s.forcedReason || ''
-      ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
+      const headers = [
+        'รหัสชุดสอบ', 'ชื่อชุดแบบทดสอบ', 'สถานะชุดสอบ', 'ครั้งที่ทำ', 'เวลาส่ง',
+        'รหัสนักเรียน', 'ชื่อ-นามสกุล', 'คะแนนที่ได้', 'คะแนนเต็ม', 'ร้อยละ',
+        'ค่าเฉลี่ยชุด(Mean)', 'SDชุด', 'ค่าสูงสุด(Max)', 'ค่าต่ำสุด(Min)',
+        'ค่ามาตรฐาน(Z-score)', 'เปอร์เซ็นไทล์(PR)',
+        'ถูก(ข้อ)', 'ทั้งหมด(ข้อ)', 'เวลาที่ใช้', 'อุปกรณ์', 'แจ้งเตือน(ครั้ง)', 'ความเสี่ยง', 'สถานะการส่ง', 'สาเหตุบังคับส่ง'
+      ];
+      const csvCell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const lines = [headers.map(csvCell).join(',')];
 
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      groups.forEach((g) => {
+        const st = g.stats;
+        g.allItems.forEach((s) => {
+          const att = g.attemptMap[s.id] || { attemptNo: 1 };
+          const ind = st.bySubId[s.id] || { zScore: 0, percentileRank: 50 };
+          lines.push([
+            g.meta.code, g.meta.title, g.meta.isDeleted ? 'ชุดแบบทดสอบถูกลบแล้ว' : 'ใช้งานอยู่',
+            att.attemptNo, formatThaiDateTime(s.submittedAt),
+            s.student?.id || '', s.student?.fullName || '',
+            s.earned, s.total, `${s.pct}%`,
+            formatStatNum(st.mean, 2), formatStatNum(st.sdPop, 2), st.max, st.min,
+            formatSignedZ(ind.zScore), formatStatNum(ind.percentileRank, 2),
+            s.correctCount, s.totalQuestions, formatDuration(s.elapsedSec),
+            s.device || 'Desktop', s.violations || 0, s.riskScore || 0,
+            s.forced ? 'บังคับส่ง' : 'ปกติ', s.forcedReason || ''
+          ].map(csvCell).join(','));
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `exam_results_${Date.now()}.csv`;
+      a.href = url;
+      a.download = `exam_report_${filterQuiz === 'all' ? 'all' : groups[0].meta.code}_${Date.now()}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function exportQuizReportExcel(quizId = 'all') {
-      const rows = getAccessibleSubmissions()
-        .filter((s) => quizId === 'all' || s.quizId === quizId)
-        .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-      if (!rows.length) return showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warn');
+    // ส่งออก Excel ละเอียด แยกชีต: 1) สรุปสถิติพื้นฐานรายชุด 2) ผลสอบรายบุคคล+Z-score+เปอร์เซ็นไทล์ 3) คำตอบรายข้อ
+    function exportQuizReportExcel(onlyQuizId = 'all') {
+      if (typeof XLSX === 'undefined') return showToast('ไม่พบไลบรารี Excel', 'error');
+      const groups = groupSubmissionsByQuizLatest(getAccessibleSubmissions())
+        .filter((g) => onlyQuizId === 'all' || g.quizId === onlyQuizId);
+      if (!groups.length) return showToast('ไม่มีข้อมูลสำหรับส่งออก Excel', 'warn');
 
-      const summary = rows.map((s) => {
-        const obj = {
-          'เวลาส่ง': formatThaiDateTime(s.submittedAt),
-          'รหัสชุดสอบ': s.quizCode,
-          'ชื่อชุดสอบ': s.quizTitle,
-          'รหัสนักเรียน': s.student?.id || '',
-          'ชื่อ-นามสกุล': s.student?.fullName || '',
-          'คะแนนที่ได้': s.earned,
-          'คะแนนเต็ม': s.total,
-          'ร้อยละ': s.pct,
-          'เวลาใช้': formatDuration(s.elapsedSec),
-          'เตือน(ครั้ง)': s.violations,
-          'คะแนนเสี่ยง': s.riskScore,
-          'สถานะ': s.forced ? 'บังคับส่ง' : 'ปกติ',
-          'สาเหตุบังคับส่ง': s.forcedReason || ''
-        };
-        (s.details || []).forEach((d) => {
-          obj[`ข้อ ${d.qIndex}`] = `${d.studentAnswer} (${d.earned}/${d.score})`;
+      const summaryRows = [];
+      const studentRows = [];
+      const answerRows = [];
+
+      groups.forEach((g) => {
+        const st = g.stats;
+        summaryRows.push({
+          'รหัสชุดสอบ': g.meta.code,
+          'ชื่อชุดแบบทดสอบ': g.meta.title,
+          'สถานะชุดสอบ': g.meta.isDeleted ? 'ชุดแบบทดสอบถูกลบแล้ว' : 'ปกติ',
+          'จำนวนส่ง (N)': st.count,
+          'นักเรียนเข้าสอบ (คน)': st.uniqueStudents,
+          'คะแนนเต็ม': st.totalPossible,
+          'ค่าสูงสุด (Max)': st.max,
+          'ค่าต่ำสุด (Min)': st.min,
+          'ค่าเฉลี่ย (Mean)': Number(st.mean.toFixed(2)),
+          'เฉลี่ย (%)': Number(st.meanPct.toFixed(2)),
+          'SD (ประชากร σ)': Number(st.sdPop.toFixed(2)),
+          'SD (ตัวอย่าง S)': Number(st.sdSample.toFixed(2)),
+          'P25': Number(st.p25.toFixed(2)),
+          'P50 (มัธยฐาน)': Number(st.p50.toFixed(2)),
+          'P75': Number(st.p75.toFixed(2)),
+          'ถูกบังคับส่ง (ครั้ง)': st.forcedCount
         });
-        return obj;
+
+        g.allItems.forEach((s) => {
+          const att = g.attemptMap[s.id] || { attemptNo: 1 };
+          const ind = st.bySubId[s.id] || { zScore: 0, percentileRank: 50 };
+          studentRows.push({
+            'รหัสชุดสอบ': g.meta.code,
+            'ชื่อชุดแบบทดสอบ': g.meta.title,
+            'ครั้งที่ทำ': att.attemptNo,
+            'เวลาส่ง': formatThaiDateTime(s.submittedAt),
+            'รหัสนักเรียน': s.student?.id || '',
+            'ชื่อ-นามสกุล': s.student?.fullName || '',
+            'คะแนนที่ได้': s.earned,
+            'คะแนนเต็ม': s.total,
+            'ร้อยละ (%)': s.pct,
+            'ค่ามาตรฐาน (Z-score)': Number(ind.zScore.toFixed(2)),
+            'เปอร์เซ็นไทล์ (PR)': Number(ind.percentileRank.toFixed(2)),
+            'เวลาใช้': formatDuration(s.elapsedSec),
+            'เตือน(ครั้ง)': s.violations || 0,
+            'ความเสี่ยง': s.riskScore || 0,
+            'สถานะ': s.forced ? 'บังคับส่ง' : 'ปกติ',
+            'สาเหตุบังคับส่ง': s.forcedReason || ''
+          });
+
+          (s.details || []).forEach((d) => {
+            answerRows.push({
+              'รหัสชุดสอบ': g.meta.code,
+              'รหัสนักเรียน': s.student?.id || '',
+              'ชื่อ-นามสกุล': s.student?.fullName || '',
+              'ครั้งที่ทำ': att.attemptNo,
+              'ข้อที่': d.qIndex,
+              'โจทย์': d.qText,
+              'คำตอบนักเรียน': d.studentAnswer,
+              'เฉลย': d.expectedAnswer,
+              'คะแนนที่ได้': d.earned,
+              'คะแนนเต็มข้อ': d.score
+            });
+          });
+        });
       });
-      const ws = XLSX.utils.json_to_sheet(summary);
+
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Results');
-      XLSX.writeFile(wb, `exam_report_${Date.now()}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'สรุปสถิติพื้นฐาน');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentRows), 'ผลสอบ_Zscore_PR');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(answerRows.length ? answerRows : [{ 'หมายเหตุ': 'ไม่มีคำตอบรายข้อ' }]), 'คำตอบรายข้อ');
+      XLSX.writeFile(wb, `exam_stats_report_${onlyQuizId === 'all' ? 'all' : groups[0].meta.code}_${Date.now()}.xlsx`);
     }
 
     /* =========================================================================
-       12. จัดการบัญชีผู้สอน (เฉพาะผู้ดูแลระบบ)
+       12. จัดการบัญชีผู้สอน (เฉพาะผู้ดูแลระบบ Admin)
        ========================================================================= */
     function renderUsersTable() {
+      if (!isAdminUser()) return;
+      const tb = $('users-tbody');
       const users = getUsers();
-      $('users-tbody').innerHTML = users.map((u) => `
+      tb.innerHTML = users.map((u) => `
         <tr>
-          <td class="p-3 font-bold text-indigo-700">${escapeHtml(u.code)}</td>
-          <td class="p-3 font-semibold text-slate-800">${escapeHtml(u.name)}</td>
-          <td class="p-3 font-mono text-slate-700">${escapeHtml(u.username)}</td>
+          <td class="p-3 font-bold text-slate-800">${escapeHtml(u.code || '-')}</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(u.name || '-')}</td>
+          <td class="p-3 font-mono text-xs text-indigo-700">${escapeHtml(u.username)}</td>
           <td class="p-3">
             <div class="flex items-center gap-1.5">
-              <input id="pwd_edit_${u.id}" type="text" value="${escapeHtml(u.password)}" class="w-32 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono" />
-              <button type="button" onclick="updateUserPassword('${u.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">บันทึก</button>
+              <input id="pwd_edit_${u.id}" type="text" value="${escapeHtml(u.password)}" class="w-32 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-mono" />
+              <button type="button" onclick="updateTeacherPassword('${u.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">บันทึก</button>
             </div>
           </td>
-          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}</span></td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}</span></td>
           <td class="p-3 text-right">
-            ${u.role === 'admin' ? '<span class="text-xs text-slate-400">บัญชีหลัก</span>' : `<button type="button" onclick="deleteTeacherUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">ลบผู้ใช้</button>`}
+            ${u.role === 'admin' ? '<span class="text-xs text-slate-400">บัญชีหลัก</span>' : `<button type="button" onclick="deleteTeacherUser('${u.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">ลบผู้ใช้</button>`}
           </td>
         </tr>
       `).join('');
@@ -4155,17 +4693,16 @@
 
     function addTeacherUser() {
       if (!isAdminUser()) return;
-      const code = $('new-user-code').value.trim().toUpperCase() || `T-${Math.floor(100 + Math.random() * 900)}`;
-      const name = $('new-user-name').value.trim();
-      const username = $('new-user-u').value.trim();
-      const password = $('new-user-p').value.trim();
-      if (!name || !username || !password) return showToast('กรุณากรอกข้อมูลผู้สอนให้ครบ', 'warn');
-
+      const code = ($('new-user-code')?.value || '').trim().toUpperCase();
+      const name = ($('new-user-name')?.value || '').trim();
+      const username = ($('new-user-u')?.value || '').trim();
+      const password = ($('new-user-p')?.value || '').trim();
+      if (!name || !username || !password) return showToast('กรุณากรอกชื่อ-นามสกุล, Username และ Password ให้ครบ', 'warn');
       const users = getUsers();
-      if (users.some((x) => x.username.toLowerCase() === username.toLowerCase())) {
-        return showToast('Username นี้มีอยู่ในระบบแล้ว', 'error');
+      if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        return showToast(`Username "${username}" ถูกใช้งานแล้ว`, 'error');
       }
-      users.push({ id: uid('u'), code, name, username, password, role: 'teacher' });
+      users.push({ id: uid('u'), code: code || `T-${String(users.length + 1).padStart(3, '0')}`, name, username, password, role: 'teacher' });
       saveUsers(users);
       $('new-user-code').value = '';
       $('new-user-name').value = '';
@@ -4175,12 +4712,12 @@
       showToast(`เพิ่มบัญชีผู้สอน "${name}" เรียบร้อยแล้ว`, 'success');
     }
 
-    function updateUserPassword(userId) {
+    function updateTeacherPassword(userId) {
       if (!isAdminUser()) return;
       const newPwd = ($(`pwd_edit_${userId}`)?.value || '').trim();
       if (!newPwd) return showToast('รหัสผ่านห้ามว่าง', 'warn');
       const users = getUsers();
-      const u = users.find((x) => x.id === userId);
+      const u = users.find((item) => item.id === userId);
       if (!u) return;
       u.password = newPwd;
       saveUsers(users);
@@ -4190,21 +4727,33 @@
     async function deleteTeacherUser(userId) {
       if (!isAdminUser()) return;
       const users = getUsers();
-      const u = users.find((x) => x.id === userId);
+      const u = users.find((item) => item.id === userId);
       if (!u || u.role === 'admin') return;
-      const ok = await showConfirmDialog('ยืนยันการลบผู้สอน', `ต้องการลบบัญชีผู้สอน "${u.name}" (${u.username}) ใช่หรือไม่?`, 'ลบผู้ใช้');
+      const ok = await showConfirmDialog('ยืนยันการลบผู้สอน', `ต้องการลบบัญชี "${u.name}" (${u.username}) ใช่หรือไม่?`);
       if (!ok) return;
-      saveUsers(users.filter((x) => x.id !== userId));
+      saveUsers(users.filter((item) => item.id !== userId));
       renderUsersTable();
-      showToast('ลบบัญชีผู้สอนเรียบร้อยแล้ว', 'success');
+      showToast(`ลบบัญชี ${u.username} แล้ว`, 'success');
     }
 
     /* =========================================================================
-       13. เริ่มต้นระบบเมื่อโหลดหน้าเว็บ
+       13. เริ่มต้นระบบและซิงก์ข้อมูลสถิติอัตโนมัติข้ามแท็บ
        ========================================================================= */
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEYS.SUBMISSIONS || ev.key === STORAGE_KEYS.QUIZZES) {
+        if (currentView === 'teacher' && currentUser) {
+          renderQuizzesList();
+          if (!$('teacher-tab-results').classList.contains('is-hidden')) {
+            refreshTeacherResults();
+          }
+        }
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       seedInitialData();
       applyExamFontSize(getSavedFontSize());
+      syncStudentPrefixDropdown();
       showView('home');
     });
   </script>
