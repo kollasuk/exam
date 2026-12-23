@@ -171,12 +171,36 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 
     /* Sticky Exam Header */
+    #view-exam {
+      --exam-scale: 1;
+      --exam-font-family: 'Sarabun', 'Leelawadee UI', 'Noto Sans Thai', 'Tahoma', sans-serif;
+      font-family: var(--exam-font-family);
+      padding-top: 48px;
+    }
     #exam-header {
       position: sticky; top: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
       border-bottom: 1px solid #cbd5e1;
-      margin: -16px -14px 14px; padding: 10px 14px;
+      margin: -48px -14px 14px; padding: 48px 14px 10px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    #exam-font-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px 8px; margin-top: 6px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+    }
+    #exam-content-wrap, #exam-content-wrap .q-card, #exam-content-wrap .opt-item,
+    #exam-content-wrap .stu-short-text, #exam-content-wrap .math-preview-box,
+    #exam-content-wrap .scale-btn, #exam-content-wrap .q-nav-btn, #math-kb-modal {
+      font-family: var(--exam-font-family);
+    }
+    #exam-content-wrap .q-stem-text, #exam-content-wrap .opt-text,
+    #exam-content-wrap .stu-short-text {
+      font-size: calc(1rem * var(--exam-scale)) !important;
+      line-height: 1.65;
+    }
+    #exam-content-wrap .math-preview-box {
+      font-size: calc(1.15rem * var(--exam-scale)) !important;
     }
     #sec-status-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -528,7 +552,7 @@
         </div>
         <p id="ins-desc" class="text-muted text-sm mb-3"></p>
         <div class="warn-box text-sm">
-          <strong>ข้อกำหนดความปลอดภัยระหว่างสอบ:</strong> ห้ามสลับแท็บ, พับจอ, ย่อหน้าต่าง, กด Windows / ESC / F5 / F12 / Alt+Tab หรือ PrintScreen หากตรวจพบ ระบบจะเบลอข้อสอบและล็อกป๊อบอัพจำกัดบริเวณทันที
+          <strong>ข้อกำหนดความปลอดภัยระหว่างสอบ:</strong> ห้ามออกจากโหมดเต็มจอ (Fullscreen), สลับแท็บ, พับจอ, ย่อหน้าต่าง, กด Windows / ESC / F5 / F12 / Alt+Tab หรือ PrintScreen <strong style="color:#b91c1c;">หากหลุดออกจากโหมดเต็มจอ (Fullscreen Lock) ระบบจะบังคับส่งคำตอบทันที</strong>
         </div>
       </div>
 
@@ -553,6 +577,8 @@
         <div id="ai-detect-box" class="ok-box text-sm">กำลังตรวจสอบสภาพแวดล้อม...</div>
       </div>
 
+      <div id="inapp-warn-box" class="warn-box text-sm mb-3 hidden"></div>
+
       <div class="flex flex-wrap gap-2 justify-center">
         <button id="btn-start-exam" type="button" class="btn btn-primary" style="min-width:250px; font-size:16px; padding:13px 22px;">เริ่มทำแบบทดสอบทันที →</button>
       </div>
@@ -570,6 +596,20 @@
           </div>
           <button id="btn-submit-exam" type="button" class="btn btn-success btn-sm">📤 ส่งคำตอบ</button>
         </div>
+
+        <!-- Font Adjustment Toolbar (Pure buttons so focus is never lost) -->
+        <div id="exam-font-bar" aria-label="ปรับขนาดและรูปแบบตัวอักษร">
+          <span class="text-xs font-bold text-muted">ขนาดตัวอักษร:</span>
+          <button id="btn-font-dec" type="button" class="btn btn-outline btn-xs">ก−</button>
+          <span id="exam-font-scale-badge" class="badge badge-blue">100%</span>
+          <button id="btn-font-inc" type="button" class="btn btn-outline btn-xs">ก+</button>
+          <button id="btn-font-reset" type="button" class="btn btn-outline btn-xs">รีเซ็ต</button>
+          <span class="text-xs font-bold text-muted" style="margin-left:6px;">ฟอนต์:</span>
+          <button type="button" class="btn btn-primary btn-xs font-fam-btn" data-fam="sans">ไม่มีหัว</button>
+          <button type="button" class="btn btn-outline btn-xs font-fam-btn" data-fam="ui">อ่านง่าย</button>
+          <button type="button" class="btn btn-outline btn-xs font-fam-btn" data-fam="serif">มีหัวชัด</button>
+        </div>
+
         <div id="sec-status-bar">
           <div class="flex flex-wrap items-center gap-1">
             <span id="sec-st-fs" class="badge badge-slate">🖥️ Fullscreen: รอตรวจสอบ</span>
@@ -579,7 +619,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1">
             <span id="sec-st-env" class="badge badge-amber hidden"></span>
-            <button id="btn-test-seclock" type="button" class="btn btn-outline btn-xs">🔒 ทดสอบจำกัดเมาส์ในจอสอบ</button>
+            <button id="btn-test-seclock" type="button" class="btn btn-outline btn-xs">🔒 เปิดโหมดจำกัดเมาส์ในจอสอบ</button>
           </div>
         </div>
       </div>
@@ -988,8 +1028,15 @@ service cloud.firestore {
 
       var STORE_KEY = 'secure_exam_v3_state';
       var FB_OVERRIDE_KEY = 'secure_exam_v3_fb_override';
+      var FONT_PREF_KEY = 'secure_exam_v3_font_pref';
+      var FONT_FAMILIES = {
+        sans: "'Sarabun', 'Leelawadee UI', 'Noto Sans Thai', 'Tahoma', sans-serif",
+        ui: "'Noto Sans Thai UI', 'Segoe UI', 'Tahoma', 'Thonburi', sans-serif",
+        serif: "'TH Sarabun New', 'Angsana New', 'Cordia New', 'Browallia New', serif"
+      };
       var SENTINEL = '\uE000';
       var IS_IFRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+      var IS_INAPP = /GoogleApp|Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent || '');
       var memStore = {};
 
       function lsGet(k) {
@@ -1232,6 +1279,8 @@ service cloud.firestore {
         examQs: [],
         examAns: {},
         examFontPt: 16,
+        examFontScale: 100,
+        examFontFam: 'sans',
         remainSec: 0,
         timerId: null,
         graceUntil: 0,
@@ -1239,6 +1288,7 @@ service cloud.firestore {
         vCnt: 0,
         lockOpen: false,
         kbLocked: false,
+        wasFullscreen: false,
         altAt: 0,
         initW: 0,
         initH: 0,
@@ -1250,10 +1300,43 @@ service cloud.firestore {
 
       function ensureDefaultAccounts() {
         if (!Array.isArray(state.accounts)) state.accounts = [];
-        var hasAdmin = state.accounts.some(function (a) { return String(a.username || '').toLowerCase() === 'admin'; });
-        var hasTeacher = state.accounts.some(function (a) { return String(a.username || '').toLowerCase() === 'teacher1'; });
-        if (!hasAdmin) state.accounts.push({ username: 'admin', password: 'admin123', name: 'ผู้ดูแลระบบ', role: 'admin' });
-        if (!hasTeacher) state.accounts.push({ username: 'teacher1', password: '1234', name: 'ครูผู้สอนตัวอย่าง', role: 'teacher' });
+        var hasKollasuk = state.accounts.some(function (a) { return String(a.username || '').toLowerCase() === 'kollasuk'; });
+        if (!hasKollasuk) state.accounts.push({ username: 'kollasuk', password: '159637824', name: 'ผู้ดูแลระบบ', role: 'admin' });
+      }
+
+      function applyExamFontPrefs() {
+        var sc = Math.max(85, Math.min(180, Number(state.examFontScale || 100)));
+        state.examFontScale = sc;
+        var fam = FONT_FAMILIES[state.examFontFam] ? state.examFontFam : 'sans';
+        state.examFontFam = fam;
+        var vEl = $('view-exam'), mkEl = $('math-kb-modal');
+        if (vEl) {
+          vEl.style.setProperty('--exam-scale', String(sc / 100));
+          vEl.style.setProperty('--exam-font-family', FONT_FAMILIES[fam]);
+        }
+        if (mkEl) {
+          mkEl.style.setProperty('--exam-scale', String(sc / 100));
+          mkEl.style.setProperty('--exam-font-family', FONT_FAMILIES[fam]);
+        }
+        var b = $('exam-font-scale-badge');
+        if (b) b.textContent = sc + '%';
+        document.querySelectorAll('.font-fam-btn').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-fam') === fam;
+          btn.className = 'btn btn-xs font-fam-btn ' + (isAct ? 'btn-primary' : 'btn-outline');
+        });
+        try { lsSet(FONT_PREF_KEY, JSON.stringify({ scale: sc, fam: fam })); } catch (e) {}
+      }
+
+      function loadFontPrefs() {
+        try {
+          var raw = lsGet(FONT_PREF_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p.scale) state.examFontScale = Number(p.scale);
+            if (p.fam && FONT_FAMILIES[p.fam]) state.examFontFam = p.fam;
+          }
+        } catch (e) {}
+        applyExamFontPrefs();
       }
 
       function saveLocal() {
@@ -1396,101 +1479,28 @@ service cloud.firestore {
             box.innerHTML = '<strong>⚠️ แจ้งเตือนความเสี่ยง:</strong><br/>' + notes.map(esc).join('<br/>');
           }
         }
-      }
-
-      // ==================== SECURITY: FULLSCREEN + KEYBOARD LOCK + POINTER LOCK ====================
-      var vCur = { x: 200, y: 200, hovered: null };
-
-      function isFullscreenNow() {
-        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-      }
-
-      function updateSecStatus() {
-        var fsEl = $('sec-st-fs'), kbEl = $('sec-st-kb'), plEl = $('sec-st-pl'), vcEl = $('sec-st-vc'), envEl = $('sec-st-env');
-        var fsOn = isFullscreenNow();
-        if (fsEl) {
-          fsEl.className = 'badge ' + (fsOn ? 'badge-green' : 'badge-amber');
-          fsEl.textContent = fsOn ? '🖥️ Fullscreen: ล็อกอยู่' : '🖥️ Fullscreen: ยังไม่เต็มจอ';
-        }
-        if (kbEl) {
-          var supp = !!(navigator.keyboard && typeof navigator.keyboard.lock === 'function');
-          kbEl.className = 'badge ' + (state.kbLocked ? 'badge-green' : (supp ? 'badge-amber' : 'badge-slate'));
-          kbEl.textContent = state.kbLocked ? '⌨️ Keyboard Lock: ทำงาน' : (supp ? '⌨️ Keyboard Lock: รอ Fullscreen' : '⌨️ Keyboard Lock: Chrome/Edge');
-        }
-        if (plEl) {
-          var plOn = document.pointerLockElement === $('security-lock-overlay');
-          plEl.className = 'badge ' + (plOn ? 'badge-red' : 'badge-blue');
-          plEl.textContent = plOn ? '🔒 Pointer Lock: จำกัดบริเวณอยู่' : '🔒 Pointer Lock: พร้อมทำงาน';
-        }
-        if (vcEl) {
-          vcEl.className = 'badge ' + (state.vCnt > 0 ? 'badge-red' : 'badge-green');
-          vcEl.textContent = '⚠️ ละเมิด: ' + state.vCnt + ' ครั้ง';
-        }
-        if (envEl) {
-          if (IS_IFRAME) { envEl.classList.remove('hidden'); envEl.textContent = '🧪 Preview/Iframe'; }
-          else if (isMobile()) { envEl.classList.remove('hidden'); envEl.textContent = '📱 โหมดมือถือ'; }
-          else { envEl.classList.add('hidden'); }
-        }
-      }
-
-      function lockKeyboardSafe() {
-        try {
-          if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
-            navigator.keyboard.lock(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight', 'Tab', 'PrintScreen'])
-              .then(function () { state.kbLocked = true; updateSecStatus(); })
-              .catch(function () { state.kbLocked = false; updateSecStatus(); });
+        var inAppBox = $('inapp-warn-box');
+        if (inAppBox) {
+          if (IS_INAPP) {
+            inAppBox.classList.remove('hidden');
+            inAppBox.innerHTML = '<strong>⚠️ ตรวจพบเบราว์เซอร์ภายในแอป (In-App Browser):</strong> กรุณากดเปิดลิงก์ข้อสอบนี้ผ่าน <strong>Chrome, Edge หรือ Safari</strong> โดยตรง เพื่อป้องกันแถบปุ่มกากบาท (✕) ของแอปแสดงด้านบนหน้าจอระหว่างสอบ';
+          } else {
+            inAppBox.classList.add('hidden');
           }
-        } catch (e) { state.kbLocked = false; updateSecStatus(); }
+        }
       }
 
-      function enterFullscreenSafe() {
-        if (isMobile() || IS_IFRAME) { updateSecStatus(); return; }
-        try {
-          var el = document.documentElement;
-          var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-          if (fn) {
-            var p = fn.call(el, { navigationUI: 'hide' });
-            if (p && typeof p.then === 'function') {
-              p.then(function () { lockKeyboardSafe(); state.initW = window.innerWidth; state.initH = window.innerHeight; updateSecStatus(); })
-                .catch(function () { updateSecStatus(); });
-            } else {
-              lockKeyboardSafe(); updateSecStatus();
-            }
-          }
-        } catch (e) { updateSecStatus(); }
-      }
-
-      function releaseAllLocks() {
-        state.kbLocked = false;
-        state.lockOpen = false;
-        window.onbeforeunload = null;
-        try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {}
-        try { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
-        try {
-          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-          else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch (e) {}
-        document.body.classList.remove('exam-active', 'pointer-locked');
-        var wrap = $('exam-content-wrap'); if (wrap) wrap.classList.remove('blurred');
-        var vc = $('sec-virtual-cursor'); if (vc) { vc.classList.remove('show'); vc.style.display = 'none'; }
-        closeModalEl($('security-lock-overlay'));
-        closeModalEl($('math-kb-modal'));
-        closeModalEl($('img-zoom-modal'));
-      }
-
-      window.__forceExitExamUI = function () {
-        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
-        state.inExam = false;
-        releaseAllLocks();
-      };
+      // ==================== MODAL & FULLSCREEN / POINTER LOCK HELPERS ====================
+      var vCur = { x: 0, y: 0, hovered: null };
 
       function openModalEl(el) {
         if (!el) return;
         el.classList.remove('hidden');
-        el.style.display = (el.id === 'img-zoom-modal') ? 'flex' : 'flex';
-        el.style.pointerEvents = 'auto';
         el.classList.add('show');
+        el.style.display = 'flex';
+        el.style.pointerEvents = 'auto';
       }
+
       function closeModalEl(el) {
         if (!el) return;
         el.classList.remove('show');
@@ -1499,35 +1509,158 @@ service cloud.firestore {
         el.style.pointerEvents = 'none';
       }
 
-      function requestLockOnOverlay() {
-        if (isMobile() || IS_IFRAME) return;
-        var ov = $('security-lock-overlay');
-        if (!ov || !state.lockOpen) return;
+      function isFullscreenNow() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+      }
+
+      function lockKeyboardSafe() {
         try {
-          var fn = ov.requestPointerLock || ov.webkitRequestPointerLock || ov.mozRequestPointerLock;
-          if (fn) {
-            var p = fn.call(ov);
-            if (p && typeof p.catch === 'function') p.catch(function () {});
+          if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+            navigator.keyboard.lock([
+              'Escape', 'F5', 'F11', 'F12',
+              'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight', 'Tab', 'PrintScreen'
+            ]).then(function () {
+              state.kbLocked = true;
+              updateSecStatus();
+            }).catch(function () {
+              state.kbLocked = false;
+              updateSecStatus();
+            });
+          }
+        } catch (e) {
+          state.kbLocked = false;
+        }
+      }
+
+      function enterFullscreenSafe() {
+        try {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+          if (req && !isFullscreenNow()) {
+            var pr = req.call(el);
+            if (pr && typeof pr.then === 'function') {
+              pr.then(function () {
+                if (state.inExam && !state.submitted) state.wasFullscreen = true;
+                lockKeyboardSafe();
+                updateSecStatus();
+              }).catch(function () {
+                updateSecStatus();
+              });
+            }
+          } else if (isFullscreenNow()) {
+            if (state.inExam && !state.submitted) state.wasFullscreen = true;
+            lockKeyboardSafe();
           }
         } catch (e) {}
       }
 
       function clearVHover() {
-        var b1 = $('btn-sec-continue'), b2 = $('btn-sec-submit');
-        if (b1) b1.classList.remove('v-hover');
-        if (b2) b2.classList.remove('v-hover');
-        vCur.hovered = null;
+        if (vCur.hovered) {
+          vCur.hovered.classList.remove('v-hover');
+          vCur.hovered = null;
+        }
       }
+
       function updateVHover() {
-        clearVHover();
-        var btns = [$('btn-sec-continue'), $('btn-sec-submit')];
-        for (var i = 0; i < btns.length; i++) {
-          var b = btns[i]; if (!b) continue;
-          var r = b.getBoundingClientRect();
+        var bCont = $('btn-sec-continue'), bSub = $('btn-sec-submit');
+        var next = null;
+        [bCont, bSub].forEach(function (btn) {
+          if (!btn) return;
+          var r = btn.getBoundingClientRect();
           if (vCur.x >= r.left && vCur.x <= r.right && vCur.y >= r.top && vCur.y <= r.bottom) {
-            b.classList.add('v-hover'); vCur.hovered = b; break;
+            next = btn;
+          }
+        });
+        if (vCur.hovered !== next) {
+          if (vCur.hovered) vCur.hovered.classList.remove('v-hover');
+          vCur.hovered = next;
+          if (vCur.hovered) vCur.hovered.classList.add('v-hover');
+        }
+      }
+
+      function requestLockOnOverlay() {
+        var ov = $('security-lock-overlay');
+        if (!ov || !state.lockOpen || isMobile()) return;
+        try {
+          var req = ov.requestPointerLock || ov.webkitRequestPointerLock;
+          if (req && document.pointerLockElement !== ov) {
+            var pr = req.call(ov);
+            if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      function releaseAllLocks() {
+        state.lockOpen = false;
+        state.kbLocked = false;
+        state.wasFullscreen = false;
+        window.onbeforeunload = null;
+        document.body.classList.remove('exam-active', 'pointer-locked');
+        clearVHover();
+        try { if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') navigator.keyboard.unlock(); } catch (e) {}
+        try { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
+        try {
+          if (isFullscreenNow()) {
+            var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+            if (ex) {
+              var pr = ex.call(document);
+              if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+            }
+          }
+        } catch (e) {}
+        var vc = $('sec-virtual-cursor'); if (vc) { vc.classList.remove('show'); vc.style.display = 'none'; }
+        closeModalEl($('security-lock-overlay'));
+        var wrap = $('exam-content-wrap'); if (wrap) wrap.classList.remove('blurred');
+        updateSecStatus();
+      }
+
+      window.__forceExitExamUI = function () {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        state.inExam = false;
+        releaseAllLocks();
+      };
+
+      function updateSecStatus() {
+        var fsEl = $('sec-st-fs'), kbEl = $('sec-st-kb'), plEl = $('sec-st-pl'), vcEl = $('sec-st-vc'), envEl = $('sec-st-env');
+        var fsOn = isFullscreenNow();
+        if (fsEl) {
+          fsEl.className = 'badge ' + (fsOn ? 'badge-green' : 'badge-amber');
+          fsEl.textContent = '🖥️ Fullscreen Lock: ' + (fsOn ? 'เปิดอยู่ (หลุด = ส่งทันที)' : 'ยังไม่เต็มจอ');
+        }
+        if (kbEl) {
+          kbEl.className = 'badge ' + (state.kbLocked ? 'badge-green' : 'badge-slate');
+          kbEl.textContent = '⌨️ Keyboard Lock: ' + (state.kbLocked ? 'ล็อกแล้ว' : 'โหมดตรวจจับปกติ');
+        }
+        if (plEl) {
+          var plOn = document.pointerLockElement === $('security-lock-overlay');
+          plEl.className = 'badge ' + (plOn ? 'badge-red' : 'badge-blue');
+          plEl.textContent = '🔒 Pointer Lock: ' + (plOn ? 'กำลังจำกัดบริเวณ' : (state.lockOpen ? 'แสดงป๊อบอัพบังคับ' : 'พร้อมจำกัดบริเวณ'));
+        }
+        if (vcEl) {
+          vcEl.className = 'badge ' + (state.vCnt > 0 ? 'badge-red' : 'badge-green');
+          vcEl.textContent = '⚠️ ละเมิด: ' + state.vCnt + ' ครั้ง';
+        }
+        if (envEl) {
+          if (IS_IFRAME) {
+            envEl.classList.remove('hidden');
+            envEl.textContent = '⚠️ อยู่ในกรอบ Preview/Iframe (บางเบราว์เซอร์จำกัด Fullscreen/Pointer Lock)';
+          } else if (IS_INAPP) {
+            envEl.classList.remove('hidden');
+            envEl.textContent = '⚠️ In-App Browser — แนะนำเปิดใน Chrome/Safari โดยตรง';
+          } else {
+            envEl.classList.add('hidden');
+            envEl.textContent = '';
           }
         }
+      }
+
+      function forceSubmitOnFullscreenExit(reason) {
+        if (!state.inExam || state.submitted) return;
+        var t = new Date().toLocaleTimeString('th-TH');
+        state.vCnt++;
+        state.viols.push('[' + t + '] ' + reason + ' (บังคับส่งคำตอบทันที)');
+        toast('⚠️ ' + reason + ' — ระบบบังคับส่งคำตอบทันที', 'err');
+        finishExam(true, reason + ' (ระบบบังคับส่งคำตอบทันที)');
       }
 
       function triggerSecurityLock(reason, isPrintScreen) {
@@ -1591,13 +1724,13 @@ service cloud.firestore {
               var sel = Number(cur) === oi;
               return '<div class="opt-item' + (sel ? ' selected' : '') + '" data-qid="' + esc(q.id) + '" data-oi="' + oi + '">' +
                 '<span class="badge ' + (sel ? 'badge-blue' : 'badge-slate') + '">' + String.fromCharCode(0x0E01 + oi) + '</span>' +
-                '<div style="font-size:' + fPt + 'pt;">' + renderMathText(opt) + '</div></div>';
+                '<div class="opt-text">' + renderMathText(opt) + '</div></div>';
             }).join('');
           } else if (q.type === 'short_text') {
-            body = '<input type="text" data-allow-text="1" class="input stu-short-text" data-qid="' + esc(q.id) + '" value="' + esc(cur || '') + '" placeholder="พิมพ์คำตอบด้วยแป้นพิมพ์ปกติ..." style="font-size:' + fPt + 'pt;" />';
+            body = '<input type="text" data-allow-text="1" class="input stu-short-text" data-qid="' + esc(q.id) + '" value="' + esc(cur || '') + '" placeholder="พิมพ์คำตอบด้วยแป้นพิมพ์ปกติ..." />';
           } else if (q.type === 'short_math') {
             body = '<div class="flex flex-col gap-2">' +
-              '<div class="math-preview-box stu-math-open" data-qid="' + esc(q.id) + '" style="font-size:' + Math.max(18, fPt + 2) + 'pt;">' +
+              '<div class="math-preview-box stu-math-open" data-qid="' + esc(q.id) + '">' +
               (cur ? renderMathText(cur) : '<span class="text-muted text-sm">แตะที่นี่เพื่อเปิดแป้นพิมพ์คณิตศาสตร์ (ล็อกแป้นเครื่อง 100%)</span>') +
               '</div>' +
               '<input type="text" readonly inputmode="none" class="input stu-math-open" data-qid="' + esc(q.id) + '" value="' + esc(cur || '') + '" placeholder="กดปุ่มเพื่อพิมพ์สมการ" />' +
@@ -1613,7 +1746,7 @@ service cloud.firestore {
           return '<div id="qcard-' + i + '" class="q-card">' +
             '<div class="flex items-center justify-between gap-2 mb-2"><span class="badge badge-blue">ข้อที่ ' + (i + 1) + '</span>' +
             '<span class="badge badge-slate">' + (q.points || 1) + ' คะแนน</span></div>' +
-            '<div style="font-size:' + fPt + 'pt; margin-bottom:10px;">' + renderMathText(q.text) + '</div>' +
+            '<div class="q-stem-text" style="margin-bottom:10px;">' + renderMathText(q.text) + '</div>' +
             (q.image ? '<img src="' + esc(q.image) + '" class="q-img-thumb mb-2" alt="ภาพประกอบข้อ ' + (i + 1) + '" />' : '') +
             body + '</div>';
         }).join('');
@@ -1656,7 +1789,6 @@ service cloud.firestore {
       function startExam() {
         var q = state.pendingExam, st = state.pendingStu;
         if (!q || !st) return;
-        enterFullscreenSafe();
 
         var qs = JSON.parse(JSON.stringify(q.questions || []));
         if (q.shuffleQ) qs = shuffleArr(qs);
@@ -1672,7 +1804,9 @@ service cloud.firestore {
         state.remainSec = (q.durationMin || 15) * 60;
         state.graceUntil = Date.now() + 800;
         state.viols = []; state.vCnt = 0; state.lockOpen = false;
+        state.wasFullscreen = isFullscreenNow();
         state.initW = window.innerWidth; state.initH = window.innerHeight;
+        enterFullscreenSafe();
 
         window.onbeforeunload = function (e) {
           if (state.inExam && !state.submitted) {
@@ -1689,6 +1823,10 @@ service cloud.firestore {
         if (state.timerId) clearInterval(state.timerId);
         state.timerId = setInterval(function () {
           if (!state.inExam || state.submitted) return;
+          if (state.wasFullscreen && !isFullscreenNow()) {
+            forceSubmitOnFullscreenExit('หลุดออกจากโหมดเต็มหน้าจอ (Fullscreen Lock)');
+            return;
+          }
           state.remainSec--;
           $('ex-timer').textContent = '⏱️ ' + fmtSec(state.remainSec);
           if (state.remainSec <= 0) finishExam(true, 'หมดเวลาทำแบบทดสอบ');
@@ -2176,6 +2314,7 @@ service cloud.firestore {
       // ==================== INIT APP ====================
       function initApp() {
         loadLocal();
+        loadFontPrefs();
         updateCloudBadge();
 
         // Student Entry
@@ -2211,8 +2350,33 @@ service cloud.firestore {
 
         safeOn('ins-font-range', 'input', function () {
           state.examFontPt = Number(this.value || 16);
+          state.examFontScale = Math.max(85, Math.min(180, Math.round((state.examFontPt / 16) * 100)));
           $('ins-font-val').textContent = state.examFontPt + ' pt';
           $('ins-font-preview').style.fontSize = state.examFontPt + 'pt';
+          applyExamFontPrefs();
+        });
+        safeOn('btn-font-dec', 'click', function (e) {
+          e.stopPropagation();
+          state.examFontScale = Math.max(85, state.examFontScale - 15);
+          applyExamFontPrefs();
+        });
+        safeOn('btn-font-inc', 'click', function (e) {
+          e.stopPropagation();
+          state.examFontScale = Math.min(180, state.examFontScale + 15);
+          applyExamFontPrefs();
+        });
+        safeOn('btn-font-reset', 'click', function (e) {
+          e.stopPropagation();
+          state.examFontScale = 100;
+          state.examFontFam = 'sans';
+          applyExamFontPrefs();
+        });
+        document.querySelectorAll('.font-fam-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            state.examFontFam = btn.getAttribute('data-fam') || 'sans';
+            applyExamFontPrefs();
+          });
         });
         safeOn('btn-recheck-ai', 'click', runAIDetection);
         safeOn('btn-start-exam', 'click', startExam);
@@ -2445,10 +2609,29 @@ service cloud.firestore {
         ['contextmenu', 'copy', 'cut', 'dragstart'].forEach(function (evName) {
           document.addEventListener(evName, function (e) {
             if (!state.inExam || state.submitted) return;
+            if (e.target && e.target.closest && e.target.closest('#exam-font-bar')) return;
             if (e.target && e.target.getAttribute && e.target.getAttribute('data-allow-text') === '1') return;
             e.preventDefault();
           }, true);
         });
+
+        // Top-Edge Guard (prevents hovering up to Chrome/Edge native fullscreen exit X button)
+        document.addEventListener('mousemove', function (e) {
+          if (!state.inExam || state.submitted || state.lockOpen || isMobile() || IS_IFRAME) return;
+          var mkOpen = $('math-kb-modal') && $('math-kb-modal').classList.contains('show');
+          if (mkOpen || Date.now() < state.graceUntil) return;
+          if (e.clientY <= 8) {
+            triggerSecurityLock('เลื่อนเมาส์ชิดขอบบนหน้าจอ (เสี่ยงกดปุ่มออกจาก Fullscreen)', false);
+          }
+        }, true);
+        document.addEventListener('mouseleave', function (e) {
+          if (!state.inExam || state.submitted || state.lockOpen || isMobile() || IS_IFRAME) return;
+          var mkOpen = $('math-kb-modal') && $('math-kb-modal').classList.contains('show');
+          if (mkOpen || Date.now() < state.graceUntil) return;
+          if (e.clientY <= 4) {
+            triggerSecurityLock('นำเมาส์ออกนอกขอบบนหน้าต่างสอบ', false);
+          }
+        }, true);
 
         function handleKey(e, isUp) {
           if (!state.inExam || state.submitted) return;
@@ -2491,20 +2674,27 @@ service cloud.firestore {
         });
         window.addEventListener('resize', function () {
           if (!state.inExam || state.submitted || isMobile() || IS_IFRAME || Date.now() < state.graceUntil || state.lockOpen) return;
-          if (state.initW > 0 && state.initH > 0 && (window.innerWidth < state.initW * 0.85 || window.innerHeight < state.initH * 0.85)) {
+          if (state.initW > 0 && state.initH > 0 && (state.initW - window.innerWidth > 120 || state.initH - window.innerHeight > 120)) {
             triggerSecurityLock('ย่อขนาดหน้าต่างเบราว์เซอร์', false);
           }
         });
         function onFsChange() {
           updateSecStatus();
-          if (isFullscreenNow()) { lockKeyboardSafe(); return; }
-          state.kbLocked = false; updateSecStatus();
-          if (state.inExam && !state.submitted && !isMobile() && !IS_IFRAME && Date.now() >= state.graceUntil && !state.lockOpen) {
-            triggerSecurityLock('ออกจากโหมดเต็มหน้าจอ (Fullscreen)', false);
+          if (isFullscreenNow()) {
+            if (state.inExam && !state.submitted) state.wasFullscreen = true;
+            lockKeyboardSafe();
+            return;
+          }
+          state.kbLocked = false;
+          updateSecStatus();
+          if (state.inExam && !state.submitted && state.wasFullscreen) {
+            forceSubmitOnFullscreenExit('หลุดออกจากโหมดเต็มหน้าจอ (Fullscreen Lock)');
           }
         }
         document.addEventListener('fullscreenchange', onFsChange);
         document.addEventListener('webkitfullscreenchange', onFsChange);
+        document.addEventListener('mozfullscreenchange', onFsChange);
+        document.addEventListener('MSFullscreenChange', onFsChange);
 
         function onPLChange() {
           var locked = document.pointerLockElement === $('security-lock-overlay');
@@ -2526,18 +2716,29 @@ service cloud.firestore {
         document.addEventListener('webkitpointerlockchange', onPLChange);
 
         document.addEventListener('mousemove', function (e) {
-          if (document.pointerLockElement !== $('security-lock-overlay') || !state.lockOpen) return;
+          if (!state.lockOpen) return;
           var box = $('sec-lock-box'); if (!box) return;
           var r = box.getBoundingClientRect();
-          var nx = vCur.x + (e.movementX || 0), ny = vCur.y + (e.movementY || 0);
+          var nx, ny;
+          if (document.pointerLockElement === $('security-lock-overlay')) {
+            nx = vCur.x + (e.movementX || 0);
+            ny = vCur.y + (e.movementY || 0);
+          } else {
+            nx = e.clientX;
+            ny = e.clientY;
+          }
           var minX = r.left + 8, maxX = r.right - 8, minY = r.top + 8, maxY = r.bottom - 8;
           var hit = (nx < minX || nx > maxX || ny < minY || ny > maxY);
           vCur.x = Math.max(minX, Math.min(maxX, nx));
           vCur.y = Math.max(minY, Math.min(maxY, ny));
           var vc = $('sec-virtual-cursor');
-          if (vc) vc.style.transform = 'translate3d(' + vCur.x + 'px,' + vCur.y + 'px,0)';
+          if (vc && document.pointerLockElement === $('security-lock-overlay')) {
+            vc.style.transform = 'translate3d(' + vCur.x + 'px,' + vCur.y + 'px,0)';
+          }
           updateVHover();
-          if (hit) { box.classList.add('edge-flash'); setTimeout(function () { box.classList.remove('edge-flash'); }, 150); }
+          if (hit && document.pointerLockElement === $('security-lock-overlay')) {
+            box.classList.add('edge-flash'); setTimeout(function () { box.classList.remove('edge-flash'); }, 150);
+          }
         });
         document.addEventListener('mousedown', function (e) {
           if (document.pointerLockElement !== $('security-lock-overlay') || !state.lockOpen) return;
